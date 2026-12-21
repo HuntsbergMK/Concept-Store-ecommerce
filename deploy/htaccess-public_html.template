@@ -1,0 +1,54 @@
+# =====================================================================
+# Concept Store — root .htaccess template (deployed to public_html/)
+# Apache on MK-Host cPanel. Web root contains: index.html (built SPA),
+# assets/, uploads/ (product media), and api/ (PHP front controller).
+# =====================================================================
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # --- API: everything under /api/* goes to the PHP front controller
+    RewriteRule ^api/(.*)$ api/index.php [L]
+
+    # --- Deny sensitive files & directories
+    RewriteRule ^\.env$ - [F,L]
+    RewriteRule ^\.env\.example$ - [F,L]
+    RewriteRule ^(api/src|api/database|api/storage)(/|$) - [F,L]
+
+    # --- Block PHP execution inside uploads/ (defense in depth)
+    RewriteRule ^uploads/.*\.(php|phtml|phar|php[0-9])$ - [F,L]
+
+    # --- SPA fallback: any non-file/non-dir path -> index.html
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+# Belt & braces: deny .env even without mod_rewrite.
+<FilesMatch "^\.env(\.example)?$">
+    Require all denied
+</FilesMatch>
+
+# --- Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# --- Compression (where available)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+# --- Cache static assets
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+</IfModule>

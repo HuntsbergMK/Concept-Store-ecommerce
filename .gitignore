@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+apps/web/node_modules/
+
+# Build outputs
+apps/web/dist/
+api/storage/cache/*
+api/storage/sessions/*
+api/storage/logs/*.log
+!api/storage/cache/.gitkeep
+!api/storage/sessions/.gitkeep
+!api/storage/logs/.gitkeep
+
+# Environment & secrets
+.env
+api/.env
+*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads (production data)
+api/public/uploads/*
+!api/public/uploads/.gitkeep
+
+# QA artifacts
+qa-report*.md

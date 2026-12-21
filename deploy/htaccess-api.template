@@ -1,0 +1,22 @@
+# =====================================================================
+# Concept Store — api/.htaccess (only needed if api/ is a subdirectory
+# served alongside the SPA; the root template already routes /api/*).
+# Hardens the api/ directory itself: deny source dirs, allow index.php.
+# =====================================================================
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # All API traffic -> front controller
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Never serve these even if rewrite fails.
+<FilesMatch "\.(env|ini|log|sql|md)$">
+    Require all denied
+</FilesMatch>
+
+# Block PHP execution in uploads.
+<FilesMatch "\.(php|phtml|phar)$">
+    Require all denied
+</FilesMatch>
