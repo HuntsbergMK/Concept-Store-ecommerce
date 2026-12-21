@@ -1,0 +1,27 @@
+# Concept Store API — Apache config (placed at docroot; SPA build goes in htdocs root)
+# /api/*    -> api/public/index.php (front controller)
+# everything else -> SPA index.html (client-side routing)
+# uploads/  -> static files only, PHP execution disabled
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # API: rewrite to the front controller
+    RewriteRule ^api/(.*)$ api/public/index.php [L]
+
+    # Never execute PHP inside uploads (belt & braces next to UploadService validation)
+    RewriteRule ^api/public/uploads/.*\.php$ - [F]
+
+    # SPA fallback: any non-file path -> the React app
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.html [L]
+</IfModule>
+
+# Block direct access to dotfiles & sensitive dirs
+RedirectMatch 404 /\.git
+RedirectMatch 404 /\.env
+
+<FilesMatch "\.(env|sql|md)$">
+    Require all denied
+</FilesMatch>

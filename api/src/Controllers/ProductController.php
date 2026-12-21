@@ -1,0 +1,105 @@
+<?php
+/**
+ * Storefront product endpoints (public JSON).
+ * GET /api/products            list/search (q, category, page, per_page)
+ * GET /api/products/{id}       detail incl. variants + images
+ * GET /api/products/slug/{slug} detail by slug
+ */
+declare(strict_types=1);
+
+namespace App\Controllers;
+
+use App\Core\HttpException;
+use App\Core\Request;
+use App\Core\Response;
+use App\Models\Product;
+use App\Models\ProductImage;
+use App\Models\ProductVariant;
+
+class ProductController
+{
+    public function index(array $params): void
+    {
+        $q        = (string) Request::query('q', '');
+        $category = (int) Request::query('category', '0');
+        $page     = max(1, (int) Request::query('page', '1'));
+        $perPage  = max(1, min(60, (int) Request::query('per_page', '24')));
+
+        $result = Product::search($q, $category > 0 ? $category : null, $page, $perPage);
+
+        Response::json([
+            'items'    => array_map([self::class, 'summarize'], $result['items']),
+            'page'     => $page,
+            'per_page' => $perPage,
+            'total'    => $result['total'],
+            'pages'    => (int) ceil($result['total'] / $perPage),
+        ]);
+    }
+
+    public function show(array $params): void
+    {
+        $id = (int) $params['id'];
+        $product = Product::find($id);
+        if ($product === null || (int) $product['is_active'] !== 1) {
+            throw HttpException::notFound('product_not_found');
+        }
+        Response::json($this->detail($product));
+    }
+
+    public function showBySlug(array $params): void
+    {
+        $product = Product::findBySlug((string) $params['slug']);
+        if ($product === null || (int) $product['is_active'] !== 1) {
+            throw HttpException::notFound('product_not_found');
+        }
+        Response::json($this->detail($product));
+    }
+
+    /** @param array<string, mixed> $product */
+    private function detail(array $product): array
+    {
+        $product['variants'] = array_map(static fn (array $v): array => [
+            'id'          => (int) $v['id'],
+            'name'        => (string) $v['name'],
+            'sku'         => (string) $v['sku'],
+            'price_minor' => (int) $v['price'],
+            'stock'       => (int) $v['stock'],
+            'is_active'   => (int) $v['is_active'] === 1,
+            'attributes'  => $v['attributes'] !== null ? json_decode((string) $v['attributes'], true) : null,
+        ], ProductVariant::forProduct((int) $product['id']));
+
+        $product['images'] = array_map(static fn (array $i): array => [
+            'id'     => (int) $i['id'],
+            'path'   => (string) $i['path'],
+            'alt'    => (string) ($i['alt'] ?? ''),
+            'sort_order' => (int) $i['sort_order'],
+        ], ProductImage::forProduct((int) $product['id']));
+
+        // Prices stay MINOR units; main price = cheapest active variant.
+        $prices = array_map(static fn (array $v): int => (int) $v['price'], $product['variants']);
+        $product['min_price_minor'] = $prices === [] ? 0 : min($prices);
+        unset($product['description']);
+        $product['description_html'] = (string) $product['description'];
+
+        return $product;
+    }
+
+    /** @param array<string, mixed> $row */
+    private static function summarize(array $row): array
+    {
+        return [
+            'id'          => (int) $row['id'],
+            'name'        => (string) $row['name'],
+            'slug'        => (string) $row['slug'],
+            'sku'         => (string) ($row['sku'] ?? ''),
+            'category_id' => $row['category_id'] !== null ? (int) $row['category_id'] : null,
+            'category'    => isset($row['category_name']) ? ['name' => $row['category_name'], 'slug' => $row['category_slug']] : null,
+            'price_minor' => (int) ($row['min_price_minor'] ?? 0),
+            'is_featured' => (int) ($row['is_featured'] ?? 0) === 1,
+            'is_new'      => (int) ($row['is_new'] ?? 0) === 1,
+            'in_stock'    => (int) ($row['total_stock'] ?? 0) > 0,
+            'image'       => isset($row['image_path']) ? (string) $row['image_path'] : null,
+            'short_desc'  => (string) ($row['short_description'] ?? ''),
+        ];
+    }
+}
