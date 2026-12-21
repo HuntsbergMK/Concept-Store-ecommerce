@@ -36,7 +36,7 @@ class AdminCategoryController
             'name'        => $name,
             'slug'        => $slug,
             'description' => (string) ($body['description'] ?? '') ?: null,
-            'image_path'  => (string) ($body['image_path'] ?? '') ?: null,
+            'image_path'  => $this->normalizeImagePath($body['image_path'] ?? null),
             'is_active'   => (int) ($body['is_active'] ?? 1),
             'sort_order'  => (int) ($body['sort_order'] ?? 0),
         ]);
@@ -51,10 +51,13 @@ class AdminCategoryController
         }
         $body = Request::body();
         $fields = [];
-        foreach (['name', 'slug', 'description', 'image_path'] as $f) {
+        foreach (['name', 'slug', 'description'] as $f) {
             if (array_key_exists($f, $body)) {
                 $fields[$f] = (string) $body[$f];
             }
+        }
+        if (array_key_exists('image_path', $body)) {
+            $fields['image_path'] = $this->normalizeImagePath($body['image_path']);
         }
         foreach (['parent_id', 'is_active', 'sort_order'] as $f) {
             if (array_key_exists($f, $body)) {
@@ -92,5 +95,23 @@ class AdminCategoryController
             $slug = $base . '-' . (++$n);
         }
         return $slug;
+    }
+
+    /**
+     * Accept only a relative uploads/ path produced by UploadService
+     * (uploads/<subdir>/<file>.<ext>). Rejects absolute paths, parent
+     * traversal, and any scheme — admins cannot point categories at
+     * arbitrary server files.
+     */
+    private function normalizeImagePath(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        $path = (string) $value;
+        if (!preg_match('#^uploads/[a-z0-9_-]{1,40}/[A-Za-z0-9._-]+\.(jpe?g|png|webp)$#i', $path)) {
+            throw HttpException::badRequest('invalid_image_path');
+        }
+        return $path;
     }
 }

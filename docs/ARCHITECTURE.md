@@ -53,15 +53,15 @@ Concept-Store-ecommerce/
 │   ├── src/i18n/              # mk/en dictionaries
 │   ├── src/store/             # cart/session context
 │   └── vite.config.ts         # dev proxy /api → php -S 127.0.0.1:8080
-├── api/                       # PHP 8 JSON API (front controller: api/index.php)
+├── api/                       # PHP 8 JSON API (front controller: api/public/index.php)
 │   ├── src/                   # App\ PSR-4: Core/ Controllers/ Services/ Models/
 │   ├── database/              # schema.sql + seed.sql
-│   ├── public/                # uploads root (served via /uploads rewrite)
+│   ├── public/                # front controller + uploads root (served via /uploads rewrite)
 │   ├── storage/               # sessions, cache, logs (gitignored contents)
 │   ├── .htaccess              # /api/* → index.php; deny app dirs; SPA fallback
 │   └── router.php             # dev-server mirror of .htaccess
 ├── deploy/                    # cPanel notes, .env templates, FTP deploy script
-├── docs/                      # this file, API_CONTRACT.md, SECURITY.md, QA_CHECKLIST.md
+├── docs/                      # this file, API_CONTRACT.md, SECURITY_CHECKLIST.md, QA_CHECKLIST.md
 └── .github/workflows/deploy-mkhost.yml
 ```
 

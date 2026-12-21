@@ -20,7 +20,7 @@ Error responses use `{ok: false, error: {code, message, context}}`.
 - `POST /api/auth/login` — Admin login (body: `{email, password}`)
 - `POST /api/webhooks/{driver}` — Payment webhooks (driver: `cod`, `sandbox`)
 
-### Protected endpoints (require `Authorization: Bearer ***` header)
+### Protected endpoints (require admin session + `X-CSRF-Token`)
 - `GET /api/admin/products` — List all products (admin)
 - `POST /api/admin/products` — Create product (admin)
 - `PUT /api/admin/products/{id}` — Update product (admin)
@@ -165,6 +165,6 @@ All prices are in **minor units** (cents) as integers. Example: `5000` = 50.00 E
 ## Notes
 
 - Cart is **database-backed** (not `$_SESSION`) — survives session restarts, works across multiple PHP workers.
-- Admin auth uses **opaque tokens** (sha256 at rest, 4h TTL).
+- Admin auth uses an **opaque session token** (sha256 at rest, 4h TTL) plus a CSRF token on every write.
 - Payment gateway-agnostic: `cod` (cash on delivery) and `sandbox` (mock adapter) are implemented.
 - All endpoints are rate-limited (10 requests/60s per IP for auth/checkout).

@@ -2,12 +2,14 @@
 # Concept Store — api/.htaccess (only needed if api/ is a subdirectory
 # served alongside the SPA; the root template already routes /api/*).
 # Hardens the api/ directory itself: deny source dirs, allow index.php.
+# NOTE: the GitHub Actions workflow uploads the committed api/.htaccess
+# with the api/ tree; this template is a manual-deploy reference. Keep in sync.
 # =====================================================================
 Options -Indexes
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    # All API traffic -> front controller
+    # All API traffic -> front controller (public/index.php)
     RewriteRule ^ index.php [L]
 </IfModule>
 
@@ -16,7 +18,7 @@ Options -Indexes
     Require all denied
 </FilesMatch>
 
-# Block PHP execution in uploads.
-<FilesMatch "\.(php|phtml|phar)$">
+# Block PHP execution inside uploads/ only — NOT the front controller itself.
+<FilesMatch "^uploads/.*\.(php|phtml|phar)$">
     Require all denied
 </FilesMatch>

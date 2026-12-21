@@ -2,6 +2,8 @@
 -- Concept Store — seed data (demo products with variants, promo codes, admin user)
 -- Apply AFTER schema.sql:  mysql -u csstore -p concept_store < seed.sql
 -- Admin login: admin@concept-store.example / Admin#1234  (password_hash below)
+-- SECURITY: This is a DEV-ONLY seed. Change the admin password immediately
+-- after first deployment, or delete this user and create a new one via the API.
 -- ============================================================================
 -- Idempotent re-run: clear tables before seeding (schema.sql already created them)
 SET FOREIGN_KEY_CHECKS = 0;

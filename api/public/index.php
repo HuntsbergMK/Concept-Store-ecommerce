@@ -57,6 +57,9 @@ session_start();
 $router = new Router();
 
 // ---- Storefront (public) ----
+$router->get('/api/health', static function (array $params): void {
+    Response::json(['status' => 'ok', 'time' => gmdate('c'), 'version' => '1.0.0']);
+});
 $router->get('/api/products', [ProductController::class, 'index']);
 $router->get('/api/products/slug/{slug}', [ProductController::class, 'showBySlug']);
 $router->get('/api/products/{id}', [ProductController::class, 'show']);

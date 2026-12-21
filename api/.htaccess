@@ -9,6 +9,9 @@
     # API: rewrite to the front controller
     RewriteRule ^api/(.*)$ api/public/index.php [L]
 
+    # Uploaded media: /uploads/* -> the API's uploads dir (no PHP execution)
+    RewriteRule ^uploads/(.*)$ api/public/uploads/$1 [L]
+
     # Never execute PHP inside uploads (belt & braces next to UploadService validation)
     RewriteRule ^api/public/uploads/.*\.php$ - [F]
 

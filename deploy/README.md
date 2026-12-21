@@ -19,16 +19,21 @@ MK-Host's PHP 8.x.
 public_html/
 ├── index.html          <- built SPA (apps/web/dist)
 ├── assets/             <- built JS/CSS (from apps/web/dist/assets)
-├── uploads/            <- product media (writable by PHP user)
 ├── .htaccess           <- deploy/htaccess-public_html.template
 └── api/
-    ├── index.php       <- front controller
-    ├── .htaccess       <- deploy/htaccess-api.template
+    ├── public/
+    │   ├── index.php   <- front controller (the ONLY PHP entry point)
+    │   └── uploads/    <- product media (writable by PHP user)
     ├── src/            <- PHP app (PSR-4, App\ namespace)
     ├── database/       <- schema.sql, seed.sql
     ├── storage/        <- sessions/cache/logs (writable)
     └── .env            <- real credentials (NEVER committed)
 ```
+
+Note: the workflow uploads the whole `api/` tree, so the front controller
+lands at `public_html/api/public/index.php`. The root `.htaccess` rewrites
+`/api/*` to it, and `/uploads/*` to `api/public/uploads/` — never use
+`public_html/api/index.php` (it does not exist).
 
 ## 3. Database
 
@@ -42,9 +47,10 @@ public_html/
 ## 4. Configuration
 
 1. Copy `deploy/env.example` to `api/.env` on the server (or create via cPanel File Manager).
-2. Set `APP_ENV=production`, `APP_DEBUG=false`, `DB_*`, `MAIL_*`, `PAYMENT_DRIVERS`.
+2. Set `APP_URL`, `DB_*`, `STORE_CURRENCY`, `PAYMENT_DRIVERS`, `WEBHOOK_SECRET_SANDBOX`, `MAIL_FROM`.
 3. `SESSION_SECURE_COOKIE=true` only when the site serves HTTPS (MK-Host SSL).
-4. All keys are read through `api/src/Core/Config.php` — the only env reader.
+4. All keys are read through `api/src/Core/Config.php` — the only env reader. Keys marked
+   `[read]` in the template are the ones the backend consumes; the rest are reserved.
 
 ## 5. Automated deploy (GitHub Actions)
 
@@ -77,5 +83,5 @@ Manual deploy: build locally (`cd apps/web && npm ci && npm run build`), upload
 
 ## 7. File permissions
 
-- `public_html/uploads/` and `api/storage/` must be writable by the PHP user.
+- `public_html/api/public/uploads/` and `public_html/api/storage/` must be writable by the PHP user.
 - Everything else read-only. Do not chmod 777.

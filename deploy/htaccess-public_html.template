@@ -10,7 +10,10 @@ Options -Indexes
     RewriteBase /
 
     # --- API: everything under /api/* goes to the PHP front controller
-    RewriteRule ^api/(.*)$ api/index.php [L]
+    RewriteRule ^api/(.*)$ api/public/index.php [L]
+
+    # --- Uploaded media: /uploads/* -> the API's uploads dir (no PHP execution)
+    RewriteRule ^uploads/(.*)$ api/public/uploads/$1 [L]
 
     # --- Deny sensitive files & directories
     RewriteRule ^\.env$ - [F,L]
