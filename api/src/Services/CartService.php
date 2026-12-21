@@ -33,34 +33,64 @@ final class CartService
 
     /**
      * Add a variant to the cart (or increase its quantity).
+     *
+     * Stock race guard: the variant row is re-read FOR UPDATE inside a
+     * transaction before the cart line is written, so two concurrent adds
+     * can never silently overfill the line past available stock.
+     * When the requested total exceeds stock the request FAILS with
+     * 409 out_of_stock — it is never silently clamped.
      */
     public function add(int $variantId, int $qty): array
     {
         if ($qty < 1) {
             throw new HttpException(422, 'invalid_quantity', ['min' => 1]);
         }
-        $variant = ProductVariant::find($variantId);
-        if (!$variant) {
-            throw new HttpException(404, 'variant_not_found');
-        }
-        if ((int) $variant['stock'] <= 0) {
-            throw new HttpException(409, 'out_of_stock', ['variant_id' => $variantId]);
-        }
 
         $token = $this->cartToken();
-        $existing = CartItem::findByTokenAndVariant($token, $variantId);
-        $currentQty = $existing ? (int) $existing['qty'] : 0;
-        $newQty = min($currentQty + $qty, self::MAX_QTY_PER_LINE, (int) $variant['stock']);
-        if ($newQty <= 0) {
-            throw new HttpException(409, 'out_of_stock', ['variant_id' => $variantId]);
+        $pdo = \App\Core\Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $variant = ProductVariant::findForUpdate($variantId);
+            if ($variant === null) {
+                throw new HttpException(404, 'variant_not_found');
+            }
+            $stock = (int) $variant['stock'];
+            if ($stock <= 0) {
+                throw new HttpException(409, 'out_of_stock', ['variant_id' => $variantId]);
+            }
+
+            $existing = CartItem::findByTokenAndVariant($token, $variantId);
+            $currentQty = $existing ? (int) $existing['qty'] : 0;
+            $newQty = $currentQty + $qty;
+
+            if ($newQty > $stock) {
+                throw new HttpException(409, 'out_of_stock', [
+                    'variant_id' => $variantId,
+                    'requested'  => $newQty,
+                    'available'  => $stock,
+                ]);
+            }
+            if ($newQty > self::MAX_QTY_PER_LINE) {
+                throw new HttpException(422, 'quantity_limit', ['max' => self::MAX_QTY_PER_LINE]);
+            }
+
+            if ($existing) {
+                CartItem::updateQty($token, $variantId, $newQty);
+            } else {
+                CartItem::upsert($token, $variantId, $newQty);
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
         }
 
-        CartItem::upsert($token, $variantId, $newQty);
         return $this->summary();
     }
 
     /**
      * Set the quantity of a variant in the cart. If qty <= 0, remove the line.
+     * Excess past stock fails with 409 out_of_stock (never silently clamped).
      */
     public function setQty(int $variantId, int $qty): array
     {
@@ -69,12 +99,33 @@ final class CartService
             CartItem::remove($token, $variantId);
             return $this->summary();
         }
-        $variant = ProductVariant::find($variantId);
-        if (!$variant) {
-            throw new HttpException(404, 'variant_not_found');
+
+        $pdo = \App\Core\Database::connection();
+        $pdo->beginTransaction();
+        try {
+            $variant = ProductVariant::findForUpdate($variantId);
+            if ($variant === null) {
+                throw new HttpException(404, 'variant_not_found');
+            }
+            $stock = (int) $variant['stock'];
+            $newQty = max(1, $qty);
+            if ($newQty > $stock) {
+                throw new HttpException(409, 'out_of_stock', [
+                    'variant_id' => $variantId,
+                    'requested'  => $newQty,
+                    'available'  => $stock,
+                ]);
+            }
+            if ($newQty > self::MAX_QTY_PER_LINE) {
+                throw new HttpException(422, 'quantity_limit', ['max' => self::MAX_QTY_PER_LINE]);
+            }
+            CartItem::updateQty($token, $variantId, $newQty);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
         }
-        $newQty = min(max(1, $qty), self::MAX_QTY_PER_LINE, (int) $variant['stock']);
-        CartItem::updateQty($token, $variantId, $newQty);
+
         return $this->summary();
     }
 
@@ -119,10 +170,10 @@ final class CartService
                 'slug'              => $product['slug'],
                 'variant_name'      => $variant['name'],
                 'sku'               => $variant['sku'],
-                'price_minor'       => (int) $variant['price_minor'],
+                'price_minor'       => (int) $variant['price'],
                 'stock'             => (int) $variant['stock'],
                 'qty'               => (int) $row['qty'],
-                'line_total_minor'  => (int) $variant['price_minor'] * (int) $row['qty'],
+                'line_total_minor'  => (int) $variant['price'] * (int) $row['qty'],
             ];
         }
         return $out;
