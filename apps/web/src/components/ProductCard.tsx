@@ -96,6 +96,17 @@ export function ProductCard({ product }: { product: ProductSummary }) {
       });
   };
 
+  const handleCardClick = (e: React.MouseEvent) => {
+    // Don't trigger if clicking on a button or link inside the card
+    const target = e.target as HTMLElement;
+    if (target.closest('button') || target.closest('a')) {
+      return;
+    }
+    // Show quick view popup instead of navigating
+    e.preventDefault();
+    handleQuickView();
+  };
+
   const handleVariantSelect = async () => {
     if (!selectedVariantId) return;
     await handleAddVariant(selectedVariantId);
@@ -105,7 +116,11 @@ export function ProductCard({ product }: { product: ProductSummary }) {
     <>
       <article className="group relative flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
         <div className="relative aspect-[3/4] overflow-hidden bg-stone-100 sm:aspect-[4/3]">
-          <a href={`#/product/${product.slug}`} className="block h-full w-full">
+          <button
+            type="button"
+            onClick={handleCardClick}
+            className="block h-full w-full cursor-pointer"
+          >
             {product.image ? (
               <img
                 src={product.image.startsWith('http') ? product.image : `/${product.image}`}
@@ -127,7 +142,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             >
               <ShoppingBag className="h-12 w-12" />
             </div>
-          </a>
+          </button>
 
           {/* Quick view button — appears on hover */}
           <button
