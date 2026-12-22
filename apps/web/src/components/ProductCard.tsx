@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, ShoppingBag, X, Maximize2 } from 'lucide-react';
+import { Check, ShoppingBag, X } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { formatMoney, formatMoneyFromEur } from '../utils/format';
 import { useCart } from '../context/cart';
@@ -143,16 +143,6 @@ export function ProductCard({ product }: { product: ProductSummary }) {
               <ShoppingBag className="h-12 w-12" />
             </div>
           </button>
-
-          {/* Quick view button — appears on hover */}
-          <button
-            type="button"
-            onClick={handleQuickView}
-            className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-stone-700 opacity-0 shadow-sm transition-all duration-200 hover:bg-white hover:text-brand group-hover:opacity-100"
-            aria-label={t('product.quickView') || 'Quick view'}
-          >
-            <Maximize2 className="h-4 w-4" />
-          </button>
         </div>
 
         {(product.is_new || product.is_featured) && (
@@ -270,6 +260,29 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                   <p className="mt-4 text-sm leading-relaxed text-stone-600">{product.short_desc}</p>
                 )}
 
+                {/* Product details section */}
+                {product.description && (
+                  <div className="mt-4 border-t border-stone-200 pt-4">
+                    <p className="text-sm leading-relaxed text-stone-600">{product.description}</p>
+                  </div>
+                )}
+
+                {/* Material info if available */}
+                {product.material && (
+                  <div className="mt-4 border-t border-stone-200 pt-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Материјал</p>
+                    <p className="mt-1 text-sm text-stone-600">{product.material}</p>
+                  </div>
+                )}
+
+                {/* Care instructions if available */}
+                {product.care_instructions && (
+                  <div className="mt-4 border-t border-stone-200 pt-4">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Одржување</p>
+                    <p className="mt-1 text-sm text-stone-600">{product.care_instructions}</p>
+                  </div>
+                )}
+
                 <div className="mt-auto flex gap-2 pt-6">
                   <button
                     type="button"
@@ -292,13 +305,6 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                       </>
                     )}
                   </button>
-                  <a
-                    href={`#/product/${product.slug}`}
-                    className="rounded-xl border border-stone-300 px-4 py-3 text-sm font-semibold text-stone-700 transition-all duration-200 hover:border-stone-400 hover:bg-stone-50"
-                    onClick={() => setShowQuickView(false)}
-                  >
-                    {t('product.viewDetails')}
-                  </a>
                 </div>
               </div>
             </div>

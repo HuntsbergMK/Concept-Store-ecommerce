@@ -31,6 +31,9 @@ export interface ProductSummary {
   in_stock: boolean;
   image: string | null;
   short_desc: string;
+  description?: string;
+  material?: string;
+  care_instructions?: string;
 }
 
 export interface ProductVariant {
