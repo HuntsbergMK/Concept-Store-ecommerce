@@ -312,8 +312,8 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out md:max-w-3xl"
             style={{ animation: 'zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
           >
-            {/* Product image header — wider format */}
-            <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
+            {/* Product image header — 4:3 format */}
+            <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
               {popupImage || product.image ? (
                 <img
                   src={popupImage ? (popupImage.startsWith('http') ? popupImage : `/${popupImage}`) : product.image ? (product.image.startsWith('http') ? product.image : `/${product.image}`) : undefined}
