@@ -104,7 +104,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   return (
     <>
       <article className="group relative flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
-        <div className="relative aspect-[3/4] overflow-hidden bg-stone-100">
+        <div className="relative aspect-[3/4] overflow-hidden bg-stone-100 sm:aspect-[4/3]">
           <a href={`#/product/${product.slug}`} className="block h-full w-full">
             {product.image ? (
               <img
