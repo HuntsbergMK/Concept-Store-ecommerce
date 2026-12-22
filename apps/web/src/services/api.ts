@@ -310,8 +310,13 @@ export function adminListProducts(q?: string): Promise<{ items: AdminProductRow[
   );
 }
 
-export function adminGetProduct(id: number): Promise<AdminProductDetail> {
-  return request<AdminProductDetail>('GET', `/admin/products/${id}`);
+export function adminGetProduct(id: number): Promise<AdminProductDetail & { images: Array<{ id: number; path: string; alt: string }> }> {
+  // The API wraps the payload: {ok: true, data: {product: {...}}}. Unwrap it here so
+  // callers receive the flat detail object they expect.
+  return request<{ product: AdminProductDetail & { images: Array<{ id: number; path: string; alt: string }> } }>(
+    'GET',
+    `/admin/products/${id}`,
+  ).then((res) => res.product);
 }
 
 export function adminCreateProduct(payload: AdminProductPayload): Promise<{ product: AdminProductRow; variants: AdminProductDetail['variants'] }> {

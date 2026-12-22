@@ -95,6 +95,7 @@ class ProductController
             'category_id' => $row['category_id'] !== null ? (int) $row['category_id'] : null,
             'category'    => isset($row['category_name']) ? ['name' => $row['category_name'], 'slug' => $row['category_slug']] : null,
             'price_minor' => (int) ($row['min_price_minor'] ?? 0),
+            'variant_id'  => isset($row['variant_id']) ? (int) $row['variant_id'] : null,
             'is_featured' => (int) ($row['is_featured'] ?? 0) === 1,
             'is_new'      => (int) ($row['is_new'] ?? 0) === 1,
             'in_stock'    => (int) ($row['total_stock'] ?? 0) > 0,

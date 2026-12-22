@@ -25,6 +25,7 @@ export interface ProductSummary {
   category_id: number | null;
   category: { name: string; slug: string } | null;
   price_minor: number;
+  variant_id: number | null;
   is_featured: boolean;
   is_new: boolean;
   in_stock: boolean;

@@ -3,7 +3,7 @@ import { Check, ChevronLeft, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useCart } from '../context/cart';
 import * as api from '../services/api';
-import { formatMoney, clampQty } from '../utils/format';
+import { formatMoney, formatMoneyFromEur, clampQty } from '../utils/format';
 import type { Product } from '../types';
 
 interface ProductPageProps {
@@ -148,7 +148,10 @@ export function ProductPage({ slug }: ProductPageProps) {
           )}
           <h1 className="text-3xl font-bold">{product.name}</h1>
           <p className="mt-2 text-2xl font-bold text-accent">
-            {formatMoney(variant ? variant.price_minor : product.min_price_minor, 'EUR', locale)}
+            {formatMoneyFromEur(variant ? variant.price_minor : product.min_price_minor, locale)}
+          </p>
+          <p className="mt-1 text-sm text-stone-500">
+            ≈ {formatMoney(variant ? variant.price_minor : product.min_price_minor, 'EUR', locale)}
           </p>
 
           {/* Stock indicator */}

@@ -46,7 +46,10 @@ class Product extends Model
         $offset = max(0, ($page - 1) * $perPage);
         $stmt = \App\Core\Database::connection()->prepare(
             'SELECT p.*, c.name AS category_name, c.slug AS category_slug,
-                    MIN(v.price) AS min_price_minor, SUM(v.stock) AS total_stock
+                    MIN(v.price) AS min_price_minor, SUM(v.stock) AS total_stock,
+                    (SELECT v2.id FROM product_variants v2 
+                     WHERE v2.product_id = p.id AND v2.is_active = 1 
+                     ORDER BY v2.price ASC LIMIT 1) AS variant_id
              FROM products p
              LEFT JOIN product_variants v ON v.product_id = p.id
              LEFT JOIN categories c ON c.id = p.category_id' . $whereSql . '

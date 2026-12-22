@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 export interface Route {
-  view: 'home' | 'category' | 'product' | 'cart' | 'checkout' | 'order' | 'admin';
+  view: 'home' | 'category' | 'product' | 'cart' | 'checkout' | 'order' | 'admin' | 'about' | 'contact' | 'terms' | 'privacy' | 'shipping' | 'collections' | 'lookbook';
   slug?: string;
   id?: string;
   adminSection?: 'dashboard' | 'products' | 'orders' | 'categories' | 'promos';
@@ -29,6 +29,20 @@ export function parseHash(hash: string): Route {
       const valid: Array<Route['adminSection']> = ['dashboard', 'products', 'orders', 'categories', 'promos'];
       return { view: 'admin', adminSection: section && valid.includes(section) ? section : 'dashboard' };
     }
+    case 'about':
+      return { view: 'about' };
+    case 'contact':
+      return { view: 'contact' };
+    case 'terms':
+      return { view: 'terms' };
+    case 'privacy':
+      return { view: 'privacy' };
+    case 'shipping':
+      return { view: 'shipping' };
+    case 'collections':
+      return { view: 'collections' };
+    case 'lookbook':
+      return { view: 'lookbook' };
     default:
       return { view: 'home' };
   }

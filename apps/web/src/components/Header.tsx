@@ -1,8 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { Menu, Search, ShoppingBag, User, X } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useCart } from '../context/cart';
 import { navigate } from '../router';
+
+const NAV_LINKS = [
+  { href: '#/collections', key: 'nav.collections' },
+  { href: '#/lookbook', key: 'nav.lookbook' },
+  { href: '#/about', key: 'nav.about' },
+  { href: '#/contact', key: 'nav.contact' },
+];
 
 export function Header() {
   const { t, lang, setLang } = useI18n();
@@ -46,12 +53,11 @@ export function Header() {
         </a>
 
         <nav className="ml-6 hidden items-center gap-6 lg:flex" aria-label="Main navigation">
-          <a href="#/" className="text-sm font-medium hover:text-accent">
-            {t('nav.home')}
-          </a>
-          <a href="#/category/" className="text-sm font-medium hover:text-accent">
-            {t('nav.categories')}
-          </a>
+          {NAV_LINKS.map((link) => (
+            <a key={link.key} href={link.href} className="text-sm font-medium hover:text-accent">
+              {t(link.key)}
+            </a>
+          ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
@@ -63,6 +69,15 @@ export function Header() {
           >
             <Search className="h-5 w-5" aria-hidden />
           </button>
+
+          <a
+            href="#/admin"
+            className="hidden rounded p-2 hover:bg-stone-100 sm:block"
+            aria-label={t('nav.account')}
+            title={t('nav.account')}
+          >
+            <User className="h-5 w-5" aria-hidden />
+          </a>
 
           <button
             type="button"
@@ -123,24 +138,17 @@ export function Header() {
           aria-label="Mobile navigation"
         >
           <ul className="space-y-1 p-4">
-            <li>
-              <a
-                href="#/"
-                className="block rounded px-3 py-2 text-sm font-medium hover:bg-stone-100"
-                onClick={() => setMenuOpen(false)}
-              >
-                {t('nav.home')}
-              </a>
-            </li>
-            <li>
-              <a
-                href="#/category/"
-                className="block rounded px-3 py-2 text-sm font-medium hover:bg-stone-100"
-                onClick={() => setMenuOpen(false)}
-              >
-                {t('nav.categories')}
-              </a>
-            </li>
+            {NAV_LINKS.map((link) => (
+              <li key={link.key}>
+                <a
+                  href={link.href}
+                  className="block rounded px-3 py-2 text-sm font-medium hover:bg-stone-100"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {t(link.key)}
+                </a>
+              </li>
+            ))}
             <li>
               <a
                 href="#/cart"
@@ -148,6 +156,15 @@ export function Header() {
                 onClick={() => setMenuOpen(false)}
               >
                 {t('nav.cart')}
+              </a>
+            </li>
+            <li>
+              <a
+                href="#/admin"
+                className="block rounded px-3 py-2 text-sm font-medium hover:bg-stone-100"
+                onClick={() => setMenuOpen(false)}
+              >
+                {t('nav.account')}
               </a>
             </li>
           </ul>

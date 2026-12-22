@@ -9,6 +9,13 @@ import { CartPage } from './pages/CartPage';
 import { CheckoutPage } from './pages/CheckoutPage';
 import { OrderConfirmPage } from './pages/OrderConfirmPage';
 import { AdminPage } from './pages/AdminPage';
+import { AboutPage } from './pages/AboutPage';
+import { ContactPage } from './pages/ContactPage';
+import { TermsPage } from './pages/TermsPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { ShippingPage } from './pages/ShippingPage';
+import { CollectionsPage } from './pages/CollectionsPage';
+import { LookbookPage } from './pages/LookbookPage';
 
 export default function App() {
   const route = useHashRoute();
@@ -32,6 +39,27 @@ export default function App() {
       break;
     case 'admin':
       page = <AdminPage section={route.adminSection ?? 'dashboard'} />;
+      break;
+    case 'about':
+      page = <AboutPage />;
+      break;
+    case 'contact':
+      page = <ContactPage />;
+      break;
+    case 'terms':
+      page = <TermsPage />;
+      break;
+    case 'privacy':
+      page = <PrivacyPage />;
+      break;
+    case 'shipping':
+      page = <ShippingPage />;
+      break;
+    case 'collections':
+      page = <CollectionsPage />;
+      break;
+    case 'lookbook':
+      page = <LookbookPage />;
       break;
     default:
       page = <HomePage />;

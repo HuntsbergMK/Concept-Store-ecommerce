@@ -1,10 +1,15 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #111111;
-  --color-accent: #c2410c;
-  --color-surface: #fafaf9;
+  --color-brand: #1a1a1a;
+  --color-accent: #7a6f5d;
+  --color-surface: #faf9f6;
+  --color-canvas: #faf9f6;
+  --color-stone-band: #f0ece6;
+  --color-charcoal: #1a1a1a;
+  --color-accent-soft: #e8e0d4;
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
 }
 
 html {
@@ -30,4 +35,15 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Subtle paper texture for warm stone bands (CSS only, no image) */
+.band-texture {
+  background-image: radial-gradient(rgba(28, 25, 23, 0.05) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Editorial serif display helper */
+.font-display {
+  font-family: var(--font-display);
 }
