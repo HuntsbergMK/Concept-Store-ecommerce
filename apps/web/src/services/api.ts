@@ -113,7 +113,7 @@ export function getProducts(params: {
 }
 
 export function getProduct(slug: string): Promise<Product> {
-  return request<Product>('GET', `/products/slug/${encodeURIComponent(slug)}`);
+  return request<Product>('GET', `/products/slug/${slug}`);
 }
 
 export function getCategories(): Promise<Category[]> {
@@ -247,6 +247,7 @@ export interface AdminProductRow {
   category_slug: string | null;
   min_price_minor: number | null;
   total_stock: number | null;
+  image_path?: string | null;
   created_at?: string;
   updated_at?: string;
 }
@@ -300,9 +301,10 @@ export type AdminOrderStatus =
   | 'refunded'
   | 'payment_failed';
 
-export function adminListProducts(q?: string): Promise<{ items: AdminProductRow[]; total: number }> {
+export function adminListProducts(q?: string, categoryId?: number): Promise<{ items: AdminProductRow[]; total: number }> {
   const qs = new URLSearchParams();
   if (q) qs.set('q', q);
+  if (categoryId) qs.set('category', String(categoryId));
   const query = qs.toString();
   return request<{ items: AdminProductRow[]; total: number }>(
     'GET',
@@ -335,6 +337,14 @@ export function adminUploadProductImages(id: number, files: File[]): Promise<{ i
   const form = new FormData();
   files.forEach((f) => form.append('images[]', f));
   return request<{ images: Array<{ id: number; path: string; alt: string }> }>('POST', `/admin/products/${id}/images`, form);
+}
+
+export function adminReorderProductImages(id: number, order: number[]): Promise<{ reordered: boolean }> {
+  return request<{ reordered: boolean }>('POST', `/admin/products/${id}/images/reorder`, { order });
+}
+
+export function adminSetPrimaryImage(id: number, imageId: number): Promise<{ set_primary: boolean; image_id: number }> {
+  return request<{ set_primary: boolean; image_id: number }>('POST', `/admin/products/${id}/images/${imageId}/primary`, {});
 }
 
 export function adminDeleteImage(imageId: number): Promise<{ deleted: true; id: number }> {

@@ -15,9 +15,9 @@ export function parseHash(hash: string): Route {
   const [head, second] = parts as [string, string | undefined];
   switch (head) {
     case 'category':
-      return second ? { view: 'category', slug: second } : { view: 'home' };
+      return second ? { view: 'category', slug: decodeURIComponent(second) } : { view: 'home' };
     case 'product':
-      return second ? { view: 'product', slug: second } : { view: 'home' };
+      return second ? { view: 'product', slug: decodeURIComponent(second) } : { view: 'home' };
     case 'cart':
       return { view: 'cart' };
     case 'checkout':
