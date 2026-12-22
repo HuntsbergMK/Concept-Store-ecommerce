@@ -109,7 +109,7 @@ export function ProductPage({ slug }: ProductPageProps) {
           <div className="aspect-square overflow-hidden rounded-xl bg-stone-100">
             {images.length > 0 && images[imgIndex] ? (
               <img
-                src={images[imgIndex]!.path}
+                src={images[imgIndex]!.path.startsWith('http') ? images[imgIndex]!.path : `/${images[imgIndex]!.path}`}
                 alt={images[imgIndex]!.alt || product.name}
                 className="h-full w-full object-cover"
               />
@@ -132,7 +132,7 @@ export function ProductPage({ slug }: ProductPageProps) {
                     i === imgIndex ? 'border-accent' : 'border-transparent'
                   }`}
                 >
-                  <img src={img.path} alt="" className="h-full w-full object-cover" />
+                  <img src={img.path.startsWith('http') ? img.path : `/${img.path}`} alt="" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

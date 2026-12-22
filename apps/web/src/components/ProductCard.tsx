@@ -91,7 +91,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         <a href={`#/product/${product.slug}`} className="group/img relative block aspect-[3/4] overflow-hidden bg-stone-100">
           {product.image ? (
             <img
-              src={product.image}
+              src={product.image.startsWith('http') ? product.image : `/${product.image}`}
               alt={product.name}
               loading="lazy"
               onError={(e) => {
@@ -183,7 +183,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
               {popupImage || product.image ? (
                 <img
-                  src={popupImage ?? product.image ?? undefined}
+                  src={popupImage ? (popupImage.startsWith('http') ? popupImage : `/${popupImage}`) : product.image ? (product.image.startsWith('http') ? product.image : `/${product.image}`) : undefined}
                   alt={product.name}
                   className="h-full w-full object-cover"
                   onError={(e) => {

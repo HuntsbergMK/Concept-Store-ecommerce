@@ -14,6 +14,11 @@ export default defineConfig({
         target: 'http://127.0.0.1:8080',
         changeOrigin: true,
       },
+      '/uploads': {
+        // Serve uploaded images from the PHP backend during development.
+        target: 'http://127.0.0.1:8080',
+        changeOrigin: true,
+      },
     },
   },
   build: {
