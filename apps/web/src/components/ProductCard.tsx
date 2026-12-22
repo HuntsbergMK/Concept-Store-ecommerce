@@ -206,12 +206,12 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         >
           <div
             ref={popupRef}
-            className="w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out sm:max-w-4xl lg:max-w-5xl"
+            className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out sm:max-w-3xl md:max-w-4xl lg:max-w-5xl xl:max-w-6xl"
             style={{ animation: 'zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
           >
             <div className="grid gap-0 sm:grid-cols-2">
               {/* Product image — 4:3 aspect on desktop */}
-              <div className="relative aspect-[4/3] overflow-hidden bg-stone-100 sm:aspect-[4/3]">
+              <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
                 {popupImage || product.image ? (
                   <img
                     src={popupImage ? (popupImage.startsWith('http') ? popupImage : `/${popupImage}`) : product.image ? (product.image.startsWith('http') ? product.image : `/${product.image}`) : undefined}
@@ -305,11 +305,11 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         >
           <div
             ref={popupRef}
-            className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out sm:max-w-md lg:max-w-lg"
+            className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out sm:max-w-lg md:max-w-xl"
             style={{ animation: 'zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
           >
             {/* Product image header — 4:3 aspect on desktop */}
-            <div className="relative aspect-[4/3] overflow-hidden bg-stone-100 sm:aspect-[4/3]">
+            <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
               {popupImage || product.image ? (
                 <img
                   src={popupImage ? (popupImage.startsWith('http') ? popupImage : `/${popupImage}`) : product.image ? (product.image.startsWith('http') ? product.image : `/${product.image}`) : undefined}
