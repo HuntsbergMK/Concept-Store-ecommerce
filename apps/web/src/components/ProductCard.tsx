@@ -96,17 +96,6 @@ export function ProductCard({ product }: { product: ProductSummary }) {
       });
   };
 
-  const handleCardClick = (e: React.MouseEvent) => {
-    // Don't trigger if clicking on a button or link inside the card
-    const target = e.target as HTMLElement;
-    if (target.closest('button') || target.closest('a')) {
-      return;
-    }
-    // Show quick view popup instead of navigating
-    e.preventDefault();
-    handleQuickView();
-  };
-
   const handleVariantSelect = async () => {
     if (!selectedVariantId) return;
     await handleAddVariant(selectedVariantId);
@@ -114,35 +103,36 @@ export function ProductCard({ product }: { product: ProductSummary }) {
 
   return (
     <>
-      <article className="group relative flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
+      <article
+        className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+        onClick={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('button') || target.closest('a')) return;
+          handleQuickView();
+        }}
+      >
         <div className="relative aspect-[3/4] overflow-hidden bg-stone-100 sm:aspect-[4/3]">
-          <button
-            type="button"
-            onClick={handleCardClick}
-            className="block h-full w-full cursor-pointer"
+          {product.image ? (
+            <img
+              src={product.image.startsWith('http') ? product.image : `/${product.image}`}
+              alt={product.name}
+              loading="lazy"
+              onError={(e) => {
+                e.currentTarget.dataset.failed = 'true';
+                e.currentTarget.style.display = 'none';
+                const fb = e.currentTarget.parentElement?.querySelector('[data-img-fallback]');
+                if (fb instanceof HTMLElement) fb.style.display = 'flex';
+              }}
+              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+            />
+          ) : null}
+          <div
+            data-img-fallback
+            className={`absolute inset-0 items-center justify-center text-stone-300 ${product.image ? 'hidden' : 'flex'}`}
+            aria-hidden
           >
-            {product.image ? (
-              <img
-                src={product.image.startsWith('http') ? product.image : `/${product.image}`}
-                alt={product.name}
-                loading="lazy"
-                onError={(e) => {
-                  e.currentTarget.dataset.failed = 'true';
-                  e.currentTarget.style.display = 'none';
-                  const fb = e.currentTarget.parentElement?.querySelector('[data-img-fallback]');
-                  if (fb instanceof HTMLElement) fb.style.display = 'flex';
-                }}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-            ) : null}
-            <div
-              data-img-fallback
-              className={`absolute inset-0 items-center justify-center text-stone-300 ${product.image ? 'hidden' : 'flex'}`}
-              aria-hidden
-            >
-              <ShoppingBag className="h-12 w-12" />
-            </div>
-          </button>
+            <ShoppingBag className="h-12 w-12" />
+          </div>
         </div>
 
         {(product.is_new || product.is_featured) && (
@@ -153,17 +143,12 @@ export function ProductCard({ product }: { product: ProductSummary }) {
 
         <div className="flex flex-1 flex-col gap-1 p-4">
           {product.category && (
-            <a
-              href={`#/category/${product.category.slug}`}
-              className="text-xs font-medium uppercase tracking-wide text-stone-400 transition-colors hover:text-accent"
-            >
+            <span className="text-xs font-medium uppercase tracking-wide text-stone-400">
               {product.category.name}
-            </a>
+            </span>
           )}
           <h3 className="text-sm font-semibold leading-snug">
-            <a href={`#/product/${product.slug}`} className="transition-colors hover:text-accent">
-              {product.name}
-            </a>
+            {product.name}
           </h3>
           {product.short_desc && (
             <p className="line-clamp-2 text-xs text-stone-500">{product.short_desc}</p>
@@ -181,17 +166,24 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                 type="button"
                 disabled={adding}
                 className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-accent hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40"
-                onClick={handleQuickAdd}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleQuickAdd();
+                }}
               >
                 {adding ? t('product.added') : t('product.addToCart')}
               </button>
             ) : (
-              <a
-                href={`#/product/${product.slug}`}
+              <button
+                type="button"
                 className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-accent hover:shadow-md"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleQuickView();
+                }}
               >
                 {t('product.viewDetails')}
-              </a>
+              </button>
             )}
           </div>
         </div>
