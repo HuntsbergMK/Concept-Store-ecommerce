@@ -195,7 +195,8 @@ export function ProductCard({ product }: { product: ProductSummary }) {
       {/* Quick view popup — enlarged card with effects */}
       {showQuickView && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md transition-all duration-500 ease-out"
+          style={{ animation: 'fadeIn 0.4s ease-out' }}
           role="dialog"
           aria-modal="true"
           aria-label={product.name}
@@ -205,7 +206,8 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         >
           <div
             ref={popupRef}
-            className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-300"
+            className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out"
+            style={{ animation: 'zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
           >
             <div className="grid gap-0 sm:grid-cols-2">
               {/* Product image */}
@@ -292,7 +294,8 @@ export function ProductCard({ product }: { product: ProductSummary }) {
       {/* Variant selection popup — mini product card */}
       {showVariantPopup && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm transition-all duration-500 ease-out"
+          style={{ animation: 'fadeIn 0.4s ease-out' }}
           role="dialog"
           aria-modal="true"
           aria-label={t('product.selectVariant')}
@@ -302,7 +305,8 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         >
           <div
             ref={popupRef}
-            className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl animate-in zoom-in-95 duration-300"
+            className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out"
+            style={{ animation: 'zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
           >
             {/* Product image header */}
             <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
