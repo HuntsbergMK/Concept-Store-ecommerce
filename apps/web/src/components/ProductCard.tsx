@@ -189,7 +189,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         </div>
       </article>
 
-      {/* Quick view popup — enlarged card with effects */}
+      {/* Quick view popup — full details in 4:3 format, same size as variant popup */}
       {showQuickView && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md transition-all duration-500 ease-out"
@@ -203,12 +203,12 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         >
           <div
             ref={popupRef}
-            className="w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out lg:max-w-5xl"
+            className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out md:max-w-3xl"
             style={{ animation: 'zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
           >
             <div className="grid gap-0 sm:grid-cols-2">
-              {/* Product image — wider landscape format */}
-              <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
+              {/* Product image — 4:3 aspect ratio */}
+              <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
                 {popupImage || product.image ? (
                   <img
                     src={popupImage ? (popupImage.startsWith('http') ? popupImage : `/${popupImage}`) : product.image ? (product.image.startsWith('http') ? product.image : `/${product.image}`) : undefined}
@@ -280,22 +280,13 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                     type="button"
                     onClick={() => {
                       setShowQuickView(false);
-                      handleQuickAdd();
+                      setShowVariantPopup(true);
                     }}
                     disabled={!product.in_stock || adding}
                     className="flex-1 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-accent hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    {adding ? (
-                      <>
-                        <Check className="mr-2 inline h-4 w-4" />
-                        {t('product.added')}
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="mr-2 inline h-4 w-4" />
-                        {t('product.addToCart')}
-                      </>
-                    )}
+                    <ShoppingBag className="mr-2 inline h-4 w-4" />
+                    {t('product.addToCart')}
                   </button>
                 </div>
               </div>
