@@ -19,6 +19,7 @@ DROP TABLE IF EXISTS collections;
 DROP TABLE IF EXISTS product_collections;
 DROP TABLE IF EXISTS look_products;
 DROP TABLE IF EXISTS looks;
+DROP TABLE IF EXISTS brands;
 DROP TABLE IF EXISTS shipping_zones;
 DROP TABLE IF EXISTS site_settings;
 DROP TABLE IF EXISTS users;
@@ -293,6 +294,26 @@ CREATE TABLE webhook_events (
     PRIMARY KEY (id),
     UNIQUE KEY uq_webhook_event (event_id),
     KEY idx_webhook_driver (driver)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- brands: storefront lookbook-style brand pages (admin-editable).
+-- Migration note: schema.sql is the source of truth for fresh installs.
+-- To apply to an EXISTING dev DB without dropping anything, use:
+--   api/database/migrations/2024_12_24_brands.sql
+CREATE TABLE brands (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name        VARCHAR(140) NOT NULL,
+    slug        VARCHAR(160) NOT NULL,
+    logo_path   VARCHAR(500) NULL,
+    image_path  VARCHAR(500) NULL,
+    description TEXT NULL,
+    is_active   TINYINT(1) NOT NULL DEFAULT 1,
+    sort_order  INT NOT NULL DEFAULT 0,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_brands_slug (slug)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;

@@ -17,6 +17,7 @@ import { PrivacyPage } from './pages/PrivacyPage';
 import { ShippingPage } from './pages/ShippingPage';
 import { CollectionsPage } from './pages/CollectionsPage';
 import { LookbookPage } from './pages/LookbookPage';
+import { BrandsPage } from './pages/BrandsPage';
 
 export default function App() {
   const route = useHashRoute();
@@ -64,6 +65,9 @@ export default function App() {
       break;
     case 'lookbook':
       page = <LookbookPage />;
+      break;
+    case 'brands':
+      page = <BrandsPage />;
       break;
     default:
       page = <HomePage />;

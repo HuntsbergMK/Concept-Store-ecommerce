@@ -4,6 +4,7 @@
 
 import type {
   ApiError,
+  Brand,
   Cart,
   Category,
   Look,
@@ -143,6 +144,12 @@ export function getLook(slug: string): Promise<{ look: Look; products: ProductSu
     'GET',
     `/lookbook/${encodeURIComponent(slug)}`,
   );
+}
+
+/** Active brands only (storefront brands page). */
+export async function getBrands(): Promise<Brand[]> {
+  const res = await request<{ brands: Brand[] }>('GET', '/brands');
+  return res.brands ?? [];
 }
 
 // ---- Cart ----
@@ -374,6 +381,42 @@ export function adminUploadLookImage(id: number, file: File): Promise<{ look: Lo
   return request<{ look: Look }>('POST', `/admin/looks/${id}/image`, form);
 }
 
+export interface AdminBrandPayload {
+  name: string;
+  slug?: string;
+  description?: string | null;
+  is_active?: number | boolean;
+  sort_order?: number;
+}
+
+export function adminListBrands(): Promise<{ brands: Brand[] }> {
+  return request<{ brands: Brand[] }>('GET', '/admin/brands');
+}
+
+export function adminCreateBrand(payload: AdminBrandPayload): Promise<{ brand: Brand }> {
+  return request<{ brand: Brand }>('POST', '/admin/brands', payload);
+}
+
+export function adminUpdateBrand(id: number, payload: Partial<AdminBrandPayload>): Promise<{ brand: Brand }> {
+  return request<{ brand: Brand }>('PUT', `/admin/brands/${id}`, payload);
+}
+
+export function adminDeleteBrand(id: number): Promise<{ deleted: true; id: number }> {
+  return request<{ deleted: true; id: number }>('DELETE', `/admin/brands/${id}`);
+}
+
+export function adminUploadBrandImage(id: number, file: File): Promise<{ brand: Brand }> {
+  const form = new FormData();
+  form.append('image', file);
+  return request<{ brand: Brand }>('POST', `/admin/brands/${id}/image`, form);
+}
+
+export function adminUploadBrandLogo(id: number, file: File): Promise<{ brand: Brand }> {
+  const form = new FormData();
+  form.append('image', file);
+  return request<{ brand: Brand }>('POST', `/admin/brands/${id}/logo`, form);
+}
+
 export interface AdminPromo {
   id: number;
   code: string;
@@ -497,3 +540,4 @@ export function adminDeletePromo(id: number): Promise<{ deleted: true; id: numbe
 }
 
 export type { Look, ProductSummary };
+export type { Brand };

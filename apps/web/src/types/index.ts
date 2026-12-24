@@ -187,6 +187,19 @@ export interface Look {
   updated_at?: string;
 }
 
+export interface Brand {
+  id: number;
+  name: string;
+  slug: string;
+  logo_path?: string | null;
+  image_path?: string | null;
+  description?: string | null;
+  is_active: number | boolean;
+  sort_order: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
 export interface ProductList {
   items: ProductSummary[];
   page: number;

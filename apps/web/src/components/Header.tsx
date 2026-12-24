@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { href: '#/catalog', key: 'nav.shop' },
   { href: '#/collections', key: 'nav.collections' },
   { href: '#/lookbook', key: 'nav.lookbook' },
+  { href: '#/brands', key: 'nav.brands' },
   { href: '#/about', key: 'nav.about' },
 ];
 

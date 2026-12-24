@@ -13,6 +13,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Router;
 use App\Controllers\AdminCategoryController;
+use App\Controllers\AdminBrandController;
 use App\Controllers\AdminCollectionController;
 use App\Controllers\AdminLookController;
 use App\Controllers\AdminOrderController;
@@ -20,6 +21,7 @@ use App\Controllers\AdminProductController;
 use App\Controllers\AdminPromoController;
 use App\Controllers\AuthController;
 use App\Controllers\CartController;
+use App\Controllers\BrandsController;
 use App\Controllers\CategoryController;
 use App\Controllers\CollectionController;
 use App\Controllers\LookbookController;
@@ -73,6 +75,8 @@ $router->get('/api/collections', [CollectionController::class, 'index']);
 $router->get('/api/collections/{slug}', [CollectionController::class, 'show']);
 $router->get('/api/lookbook', [LookbookController::class, 'index']);
 $router->get('/api/lookbook/{slug}', [LookbookController::class, 'show']);
+$router->get('/api/brands', [BrandsController::class, 'index']);
+$router->get('/api/brands/{slug}', [BrandsController::class, 'show']);
 
 // ---- Cart (session; CSRF applies to POST/PATCH/DELETE via the Router gate) ----
 $router->get('/api/cart', [CartController::class, 'index']);
@@ -125,6 +129,14 @@ $router->post('/api/admin/looks', [AdminLookController::class, 'store'], $admin)
 $router->put('/api/admin/looks/{id}', [AdminLookController::class, 'update'], $admin);
 $router->post('/api/admin/looks/{id}/image', [AdminLookController::class, 'uploadImage'], $admin);
 $router->delete('/api/admin/looks/{id}', [AdminLookController::class, 'destroy'], $admin);
+
+// Admin brands
+$router->get('/api/admin/brands', [AdminBrandController::class, 'index'], $admin);
+$router->post('/api/admin/brands', [AdminBrandController::class, 'store'], $admin);
+$router->put('/api/admin/brands/{id}', [AdminBrandController::class, 'update'], $admin);
+$router->post('/api/admin/brands/{id}/image', [AdminBrandController::class, 'uploadImage'], $admin);
+$router->post('/api/admin/brands/{id}/logo', [AdminBrandController::class, 'uploadLogo'], $admin);
+$router->delete('/api/admin/brands/{id}', [AdminBrandController::class, 'destroy'], $admin);
 
 // Promo routes
 $router->get('/api/admin/promos', [AdminPromoController::class, 'index'], $admin);

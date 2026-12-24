@@ -2,13 +2,13 @@
 import { useEffect, useState } from 'react';
 
 export interface Route {
-  view: 'home' | 'category' | 'catalog' | 'product' | 'cart' | 'checkout' | 'order' | 'admin' | 'about' | 'contact' | 'terms' | 'privacy' | 'shipping' | 'collections' | 'lookbook';
+  view: 'home' | 'category' | 'catalog' | 'product' | 'cart' | 'checkout' | 'order' | 'admin' | 'about' | 'contact' | 'terms' | 'privacy' | 'shipping' | 'collections' | 'lookbook' | 'brands';
   slug?: string;
   id?: string;
   query?: string;
   filter?: 'new';
   look?: string;
-  adminSection?: 'dashboard' | 'products' | 'orders' | 'categories' | 'collections' | 'looks' | 'promos';
+  adminSection?: 'dashboard' | 'products' | 'orders' | 'categories' | 'collections' | 'looks' | 'brands' | 'promos';
 }
 
 export function parseHash(hash: string): Route {
@@ -36,7 +36,7 @@ export function parseHash(hash: string): Route {
       return second ? { view: 'order', id: second } : { view: 'home' };
     case 'admin': {
       const section = second as Route['adminSection'] | undefined;
-      const valid: Array<Route['adminSection']> = ['dashboard', 'products', 'orders', 'categories', 'collections', 'looks', 'promos'];
+      const valid: Array<Route['adminSection']> = ['dashboard', 'products', 'orders', 'categories', 'collections', 'looks', 'brands', 'promos'];
       return { view: 'admin', adminSection: section && valid.includes(section) ? section : 'dashboard' };
     }
     case 'about':
@@ -53,6 +53,8 @@ export function parseHash(hash: string): Route {
       return { view: 'collections' };
     case 'lookbook':
       return { view: 'lookbook' };
+    case 'brands':
+      return { view: 'brands' };
     default:
       return { view: 'home' };
   }

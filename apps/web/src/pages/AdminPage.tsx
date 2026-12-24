@@ -1,7 +1,7 @@
 // Admin shell: login gate + section nav + lazy-ish section switch.
 // Sections map to #/admin/<section>; unauthenticated visitors see a login form.
 import { useState } from 'react';
-import { LayoutDashboard, Package, ReceiptText, Tags, Ticket, LogIn, LogOut, GalleryVerticalEnd, Images } from 'lucide-react';
+import { LayoutDashboard, Package, ReceiptText, Tags, Ticket, LogIn, LogOut, GalleryVerticalEnd, Images, Award } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { useAuth } from '../context/auth';
 import { navigate, type Route } from '../router';
@@ -10,6 +10,7 @@ import { AdminOrdersPage } from './AdminOrdersPage';
 import { AdminCategoriesPage } from './AdminCategoriesPage';
 import { AdminCollectionsPage } from './AdminCollectionsPage';
 import { AdminLooksPage } from './AdminLooksPage';
+import { AdminBrandsPage } from './AdminBrandsPage';
 import { AdminPromosPage } from './AdminPromosPage';
 
 type Section = NonNullable<Route['adminSection']>;
@@ -21,6 +22,7 @@ const SECTIONS: Array<{ id: Section; icon: typeof Package; labelKey: string }> =
   { id: 'categories', icon: Tags, labelKey: 'admin.navCategories' },
   { id: 'collections', icon: GalleryVerticalEnd, labelKey: 'admin.navCollections' },
   { id: 'looks', icon: Images, labelKey: 'admin.looks' },
+  { id: 'brands', icon: Award, labelKey: 'admin.navBrands' },
   { id: 'promos', icon: Ticket, labelKey: 'admin.navPromos' },
 ];
 
@@ -171,6 +173,7 @@ export function AdminPage({ section }: { section: Section }) {
       {active === 'categories' && <AdminCategoriesPage />}
       {active === 'collections' && <AdminCollectionsPage />}
       {active === 'looks' && <AdminLooksPage />}
+      {active === 'brands' && <AdminBrandsPage />}
       {active === 'promos' && <AdminPromosPage />}
     </div>
   );
