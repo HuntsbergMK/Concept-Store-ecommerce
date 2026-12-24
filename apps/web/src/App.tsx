@@ -27,7 +27,7 @@ export default function App() {
       page = <CategoryPage slug={route.slug} />;
       break;
     case 'catalog':
-      page = <CatalogPage newOnly={route.filter === 'new'} initialQuery={route.query} />;
+      page = <CatalogPage newOnly={route.filter === 'new'} initialQuery={route.query} initialLook={route.look} />;
       break;
     case 'product':
       page = <ProductPage slug={route.slug} />;

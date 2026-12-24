@@ -10,9 +10,11 @@ import type { AdminCollection } from '../services/api';
 export function CatalogPage({
   newOnly = false,
   initialQuery,
+  initialLook,
 }: {
   newOnly?: boolean;
   initialQuery?: string;
+  initialLook?: string;
 }) {
   const { t } = useI18n();
   const [categories, setCategories] = useState<Category[]>([]);
@@ -52,6 +54,14 @@ export function CatalogPage({
     setActiveLook(undefined);
     setPage(1);
   }, [initialQuery, newOnly]);
+
+  // Pre-select the look chip when arriving from a "Shop the Look" link (#catalog?look=<slug>).
+  // Wait for the lookbook to load so the reset effect (same render pass) cannot clobber it.
+  useEffect(() => {
+    if (!initialLook || looks.length === 0) return;
+    const match = looks.find((l) => l.slug === initialLook);
+    if (match && activeLook !== match.id) setActiveLook(match.id);
+  }, [initialLook, looks]);
 
   useEffect(() => {
     let alive = true;

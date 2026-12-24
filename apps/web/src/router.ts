@@ -7,6 +7,7 @@ export interface Route {
   id?: string;
   query?: string;
   filter?: 'new';
+  look?: string;
   adminSection?: 'dashboard' | 'products' | 'orders' | 'categories' | 'collections' | 'looks' | 'promos';
 }
 
@@ -16,10 +17,13 @@ export function parseHash(hash: string): Route {
   const parts = pathPart.split('/').filter(Boolean);
   if (parts.length === 0) return { view: 'home' };
   const [head, second] = parts as [string, string | undefined];
-  const query = queryPart ? decodeURIComponent(queryPart.replace(/^q=/, '')) : undefined;
+  // Only a real ?q= term goes to the search box; other params (e.g. ?look=<slug>) are dropped here.
+  const query = queryPart?.startsWith('q=') ? decodeURIComponent(queryPart.slice(2)) : undefined;
   switch (head) {
-    case 'catalog':
-      return { view: 'catalog', query, filter: second === 'new' ? 'new' : undefined };
+    case 'catalog': {
+      const lookParam = queryPart?.match(/(?:^|[&?])look=([^&]*)/)?.[1];
+      return { view: 'catalog', query, filter: second === 'new' ? 'new' : undefined, look: lookParam ? decodeURIComponent(lookParam) : undefined };
+    }
     case 'category':
       return second ? { view: 'category', slug: decodeURIComponent(second), query } : { view: 'home' };
     case 'product':

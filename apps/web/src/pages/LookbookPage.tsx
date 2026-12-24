@@ -34,8 +34,8 @@ export function LookbookPage() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
-      .then((data: { looks?: LookSummary[] }) => {
-        if (!cancelled) setLooks(data.looks ?? []);
+      .then((json: { ok?: boolean; data?: { looks?: LookSummary[] } }) => {
+        if (!cancelled) setLooks(json.data?.looks ?? []);
       })
       .catch(() => {
         if (!cancelled) setError(t('common.error'));
@@ -105,7 +105,7 @@ export function LookbookPage() {
                   )}
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     <a
-                      href="#/catalog"
+                      href={`#/catalog?look=${encodeURIComponent(look.slug)}`}
                       className="inline-flex w-fit items-center gap-1.5 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent"
                     >
                       {t('lookbook.shopLook')}
