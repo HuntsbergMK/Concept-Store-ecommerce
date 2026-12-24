@@ -14,6 +14,7 @@ TRUNCATE TABLE product_images;
 TRUNCATE TABLE product_variants;
 TRUNCATE TABLE products;
 TRUNCATE TABLE categories;
+TRUNCATE TABLE collections;
 TRUNCATE TABLE promo_codes;
 TRUNCATE TABLE shipping_zones;
 TRUNCATE TABLE site_settings;
@@ -42,6 +43,14 @@ INSERT INTO categories (id, parent_id, name, slug, description, is_active, sort_
 (2, NULL, 'Hoodies & More',  'hoodies-more',   'Cozy hoodies, sweatshirts and outerwear',       1, 2),
 (3, NULL, 'Accessories',     'accessories',    'Caps, tote bags, stickers and more',             1, 3),
 (4, 1,    'Limited Drops',   'limited-drops',  'Small-batch releases, while stocks last',       1, 1);
+
+-- ----------------------------------------------------------------------------
+-- Collections (flat editorial edits shown on the storefront Collections page)
+INSERT INTO collections (id, name, slug, description, is_active, sort_order) VALUES
+(1, 'Autumn Objects',   'autumn-objects',   'A curated edit of warm, tactile pieces.',            1, 1),
+(2, 'Minimal Ceramics', 'minimal-ceramics', 'Hand-thrown vessels and tableware in quiet glazes.', 1, 2),
+(3, 'Studio Lighting',  'studio-lighting',  'Sculptural lamps for soft, warm evenings in.',       1, 3),
+(4, 'Everyday Carry',   'everyday-carry',   'Durable bags, wallets and tools built for daily use.', 1, 4);
 
 -- ----------------------------------------------------------------------------
 -- Products

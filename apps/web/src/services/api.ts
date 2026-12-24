@@ -120,6 +120,10 @@ export function getCategories(): Promise<Category[]> {
   return request<Category[]>('GET', '/categories');
 }
 
+export function getCollections(): Promise<{ collections: AdminCollection[] }> {
+  return request<{ collections: AdminCollection[] }>('GET', '/collections');
+}
+
 // ---- Cart ----
 
 export function getCart(): Promise<Cart> {
@@ -275,6 +279,40 @@ export interface AdminCategory {
   is_active: number;
   sort_order: number;
   product_count?: number;
+}
+
+export interface AdminCollection {
+  id: number;
+  name: string;
+  slug: string;
+  description: string | null;
+  image_path: string | null;
+  is_active: number;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export function adminListCollections(): Promise<{ collections: AdminCollection[] }> {
+  return request<{ collections: AdminCollection[] }>('GET', '/admin/collections');
+}
+
+export function adminCreateCollection(payload: Omit<AdminCollection, 'id' | 'slug' | 'created_at' | 'updated_at'> & { slug?: string }): Promise<{ collection: AdminCollection }> {
+  return request<{ collection: AdminCollection }>('POST', '/admin/collections', payload);
+}
+
+export function adminUpdateCollection(id: number, payload: Partial<Omit<AdminCollection, 'id' | 'created_at' | 'updated_at'>>): Promise<{ collection: AdminCollection }> {
+  return request<{ collection: AdminCollection }>('PUT', `/admin/collections/${id}`, payload);
+}
+
+export function adminUploadCollectionImage(id: number, file: File): Promise<{ collection: AdminCollection }> {
+  const form = new FormData();
+  form.append('image', file);
+  return request<{ collection: AdminCollection }>('POST', `/admin/collections/${id}/image`, form);
+}
+
+export function adminDeleteCollection(id: number): Promise<{ deleted: true; id: number }> {
+  return request<{ deleted: true; id: number }>('DELETE', `/admin/collections/${id}`);
 }
 
 export interface AdminPromo {

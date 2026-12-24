@@ -13,12 +13,14 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Router;
 use App\Controllers\AdminCategoryController;
+use App\Controllers\AdminCollectionController;
 use App\Controllers\AdminOrderController;
 use App\Controllers\AdminProductController;
 use App\Controllers\AdminPromoController;
 use App\Controllers\AuthController;
 use App\Controllers\CartController;
 use App\Controllers\CategoryController;
+use App\Controllers\CollectionController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
 use App\Controllers\WebhookController;
@@ -65,6 +67,8 @@ $router->get('/api/products/slug/{slug}', [ProductController::class, 'showBySlug
 $router->get('/api/products/{id}', [ProductController::class, 'show']);
 $router->get('/api/categories', [CategoryController::class, 'index']);
 $router->get('/api/categories/{slug}', [CategoryController::class, 'show']);
+$router->get('/api/collections', [CollectionController::class, 'index']);
+$router->get('/api/collections/{slug}', [CollectionController::class, 'show']);
 
 // ---- Cart (session; CSRF applies to POST/PATCH/DELETE via the Router gate) ----
 $router->get('/api/cart', [CartController::class, 'index']);
@@ -103,6 +107,12 @@ $router->get('/api/admin/categories', [AdminCategoryController::class, 'index'],
 $router->post('/api/admin/categories', [AdminCategoryController::class, 'store'], $admin);
 $router->put('/api/admin/categories/{id}', [AdminCategoryController::class, 'update'], $admin);
 $router->delete('/api/admin/categories/{id}', [AdminCategoryController::class, 'destroy'], $admin);
+
+$router->get('/api/admin/collections', [AdminCollectionController::class, 'index'], $admin);
+$router->post('/api/admin/collections', [AdminCollectionController::class, 'store'], $admin);
+$router->put('/api/admin/collections/{id}', [AdminCollectionController::class, 'update'], $admin);
+$router->post('/api/admin/collections/{id}/image', [AdminCollectionController::class, 'uploadImage'], $admin);
+$router->delete('/api/admin/collections/{id}', [AdminCollectionController::class, 'destroy'], $admin);
 
 // Promo routes
 $router->get('/api/admin/promos', [AdminPromoController::class, 'index'], $admin);

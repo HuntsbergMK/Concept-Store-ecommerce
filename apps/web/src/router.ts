@@ -5,7 +5,7 @@ export interface Route {
   view: 'home' | 'category' | 'product' | 'cart' | 'checkout' | 'order' | 'admin' | 'about' | 'contact' | 'terms' | 'privacy' | 'shipping' | 'collections' | 'lookbook';
   slug?: string;
   id?: string;
-  adminSection?: 'dashboard' | 'products' | 'orders' | 'categories' | 'promos';
+  adminSection?: 'dashboard' | 'products' | 'orders' | 'categories' | 'collections' | 'promos';
 }
 
 export function parseHash(hash: string): Route {
@@ -26,7 +26,7 @@ export function parseHash(hash: string): Route {
       return second ? { view: 'order', id: second } : { view: 'home' };
     case 'admin': {
       const section = second as Route['adminSection'] | undefined;
-      const valid: Array<Route['adminSection']> = ['dashboard', 'products', 'orders', 'categories', 'promos'];
+      const valid: Array<Route['adminSection']> = ['dashboard', 'products', 'orders', 'categories', 'collections', 'promos'];
       return { view: 'admin', adminSection: section && valid.includes(section) ? section : 'dashboard' };
     }
     case 'about':
