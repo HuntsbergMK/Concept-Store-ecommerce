@@ -1,0 +1,225 @@
+import { useEffect, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useI18n } from '../i18n';
+import * as api from '../services/api';
+import { ProductGrid } from '../components/ProductGrid';
+import { navigate } from '../router';
+import type { Category, ProductSummary } from '../types';
+import type { AdminCollection } from '../services/api';
+
+export function CatalogPage({
+  newOnly = false,
+  initialQuery,
+}: {
+  newOnly?: boolean;
+  initialQuery?: string;
+}) {
+  const { t } = useI18n();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [collections, setCollections] = useState<AdminCollection[]>([]);
+  const [items, setItems] = useState<ProductSummary[]>([]);
+  const [active, setActive] = useState<number | undefined>();
+  const [activeCollection, setActiveCollection] = useState<number | undefined>();
+  const [query, setQuery] = useState(initialQuery ?? '');
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .getCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
+    api
+      .getCollections()
+      .then((res) => setCollections(res.collections))
+      .catch(() => setCollections([]));
+  }, []);
+
+  // Reset filters when the route changes (e.g. #catalog -> #catalog/new?q=x).
+  useEffect(() => {
+    setQuery(initialQuery ?? '');
+    setActive(undefined);
+    setActiveCollection(undefined);
+    setPage(1);
+  }, [initialQuery, newOnly]);
+
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    setError(null);
+    const q = query.trim();
+    api
+      .getProducts({
+        q: q === '' ? undefined : q,
+        category: active,
+        collection_id: activeCollection,
+        new: newOnly ? 1 : undefined,
+        page,
+        per_page: 24,
+      })
+      .then((res) => {
+        if (!alive) return;
+        setItems(res.items);
+        setPages(res.pages);
+        setTotal(res.total);
+        setPage(res.page);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setItems([]);
+        setTotal(0);
+        setPages(1);
+        setError(t('common.error'));
+      })
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, activeCollection, query, newOnly, page]);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <header>
+        <h1 className="text-3xl font-bold">
+          {newOnly ? t('product.newArrivals') : t('catalog.title')}
+        </h1>
+        <p className="mt-2 max-w-xl text-stone-500">
+          {newOnly ? t('catalog.subtitleNew') : t('catalog.subtitle')}
+        </p>
+      </header>
+
+      {/* Category chips */}
+      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label={t('category.filter')}>
+        <button
+          type="button"
+          onClick={() => {
+            setActive(undefined);
+            setPage(1);
+          }}
+          className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+            active === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+          }`}
+          aria-current={active === undefined ? 'page' : undefined}
+        >
+          {t('category.all')}
+        </button>
+        {categories.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => {
+              setActive(active === c.id ? undefined : c.id);
+              setPage(1);
+            }}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              active === c.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+            }`}
+            aria-current={active === c.id ? 'page' : undefined}
+          >
+            {c.name}
+          </button>
+        ))}
+      </div>
+
+      {/* Collection chips */}
+      {collections.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('collection.filter')}>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveCollection(undefined);
+              setPage(1);
+            }}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              activeCollection === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+            }`}
+            aria-current={activeCollection === undefined ? 'page' : undefined}
+          >
+            {t('collections.label')}
+          </button>
+          {collections.map((col) => (
+            <button
+              key={col.id}
+              type="button"
+              onClick={() => {
+                setActiveCollection(activeCollection === col.id ? undefined : col.id);
+                setPage(1);
+              }}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                activeCollection === col.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+              }`}
+              aria-current={activeCollection === col.id ? 'page' : undefined}
+            >
+              {col.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Search + result count */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <input
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setPage(1);
+          }}
+          placeholder={t('category.searchPlaceholder')}
+          aria-label={t('nav.search')}
+          className="w-full max-w-xs rounded-full border border-stone-300 bg-white px-4 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-accent focus:outline-none"
+        />
+        <p className="text-sm text-stone-500" aria-live="polite">
+          {t('category.results', { count: total })}
+        </p>
+      </div>
+
+      <div className="mt-6">
+        {error ? (
+          <div className="py-16 text-center">
+            <p className="text-stone-500">{error}</p>
+            <button
+              type="button"
+              onClick={() => navigate('catalog')}
+              className="mt-4 rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-accent"
+            >
+              {t('common.retry')}
+            </button>
+          </div>
+        ) : (
+          <ProductGrid products={items} loading={loading} />
+        )}
+      </div>
+
+      {/* Pagination */}
+      {pages > 1 && (
+        <nav className="mt-10 flex items-center justify-center gap-4" aria-label="Pagination">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-100 disabled:opacity-40"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+            {t('category.prev')}
+          </button>
+          <span className="text-sm text-stone-500">
+            {t('category.page', { current: page, total: pages })}
+          </span>
+          <button
+            type="button"
+            disabled={page >= pages}
+            onClick={() => setPage((p) => p + 1)}
+            className="inline-flex items-center gap-1 rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium hover:bg-stone-100 disabled:opacity-40"
+          >
+            {t('category.next')}
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </button>
+        </nav>
+      )}
+    </div>
+  );
+}

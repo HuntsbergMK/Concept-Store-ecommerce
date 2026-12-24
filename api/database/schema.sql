@@ -16,6 +16,7 @@ DROP TABLE IF EXISTS product_variants;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS collections;
+DROP TABLE IF EXISTS product_collections;
 DROP TABLE IF EXISTS shipping_zones;
 DROP TABLE IF EXISTS site_settings;
 DROP TABLE IF EXISTS users;
@@ -83,6 +84,20 @@ CREATE TABLE collections (
     updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     UNIQUE KEY uk_collections_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- product_collections: many-to-many product <-> collection links.
+-- Migration note: schema.sql is the source of truth for fresh installs.
+-- To apply this table to an EXISTING dev DB without dropping anything, use:
+--   api/database/migrations/2024_12_24_product_collections.sql
+CREATE TABLE product_collections (
+    product_id    INT UNSIGNED NOT NULL,
+    collection_id INT UNSIGNED NOT NULL,
+    PRIMARY KEY (product_id, collection_id),
+    KEY idx_pc_collection (collection_id),
+    CONSTRAINT fk_pc_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
+    CONSTRAINT fk_pc_collection FOREIGN KEY (collection_id) REFERENCES collections (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------

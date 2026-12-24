@@ -39,6 +39,8 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
   const [images, setImages] = useState<any[]>([]);
   const [pendingFiles, setPendingFiles] = useState<File[]>([]);
   const [categories, setCategories] = useState<any[]>([]);
+  const [collections, setCollections] = useState<api.AdminCollection[]>([]);
+  const [collectionIds, setCollectionIds] = useState<number[]>([]);
 
   useEffect(() => {
     const load = async () => {
@@ -58,6 +60,7 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
         setIsActive(detail.is_active === 1);
         setIsFeatured(detail.is_featured === 1);
         setIsNewProduct(detail.is_new === 1);
+        setCollectionIds(detail.collection_ids ?? []);
         setVariants(
           detail.variants.length
             ? detail.variants.map((v: any) => ({
@@ -90,6 +93,18 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
     loadCategories();
   }, []);
 
+  useEffect(() => {
+    const loadCollections = async () => {
+      try {
+        const res = await api.adminListCollections();
+        setCollections(res.collections);
+      } catch (err) {
+        console.error('Failed to load collections:', err);
+      }
+    };
+    loadCollections();
+  }, []);
+
   const handleSave = async () => {
     if (!name.trim() || !slug.trim() || !categoryId) return;
     // Validate variants: name, sku, price, stock required
@@ -111,6 +126,7 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
         is_active: isActive ? 1 : 0,
         is_featured: isFeatured ? 1 : 0,
         is_new: isNewProduct ? 1 : 0,
+        collection_ids: collectionIds,
         variants: variants.map((v) => ({
           name: v.name.trim(),
           sku: v.sku.trim(),
@@ -278,6 +294,35 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
               <input type="checkbox" checked={isNewProduct} onChange={(e) => setIsNewProduct(e.target.checked)} className="h-4 w-4" />
               <span className="text-sm">{t('admin.productNew')}</span>
             </label>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium">{t('admin.productCollections')}</label>
+            <div className="flex flex-wrap gap-2">
+              {collections.map((col) => {
+                const checked = collectionIds.includes(col.id);
+                return (
+                  <label
+                    key={col.id}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${
+                      checked ? 'border-accent bg-cream' : 'border-line hover:bg-cream'
+                    } ${col.is_active === 0 ? 'opacity-60' : ''}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) =>
+                        setCollectionIds((prev) =>
+                          e.target.checked ? [...prev, col.id] : prev.filter((id) => id !== col.id)
+                        )
+                      }
+                      className="h-4 w-4"
+                    />
+                    <span>{col.name}</span>
+                  </label>
+                );
+              })}
+            </div>
           </div>
 
           <div>

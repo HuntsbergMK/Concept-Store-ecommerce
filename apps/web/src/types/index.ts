@@ -28,6 +28,8 @@ export interface ProductSummary {
   variant_id: number | null;
   is_featured: boolean;
   is_new: boolean;
+  /** Collection ids this product belongs to (many-to-many). */
+  collections?: number[];
   in_stock: boolean;
   image: string | null;
   short_desc: string;

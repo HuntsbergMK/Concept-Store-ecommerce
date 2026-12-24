@@ -101,12 +101,16 @@ async function request<T>(
 export function getProducts(params: {
   q?: string;
   category?: number | null;
+  collection_id?: number | null;
+  new?: number | 0 | 1;
   page?: number;
   per_page?: number;
 }): Promise<ProductList> {
   const qs = new URLSearchParams();
   if (params.q) qs.set('q', params.q);
   if (params.category) qs.set('category', String(params.category));
+  if (params.collection_id) qs.set('collection_id', String(params.collection_id));
+  if (params.new) qs.set('new', '1');
   qs.set('page', String(params.page ?? 1));
   qs.set('per_page', String(params.per_page ?? 24));
   return request<ProductList>('GET', `/products?${qs.toString()}`);
@@ -232,6 +236,8 @@ export interface AdminProductPayload {
   is_active?: number;
   is_featured?: number;
   is_new?: number;
+  /** Collection ids to attach (many-to-many product_collections link). */
+  collection_ids?: number[];
   variants: AdminVariantPayload[];
 }
 
@@ -258,6 +264,8 @@ export interface AdminProductRow {
 
 /** Full product + variants (GET /admin/products/{id}, POST /admin/products). */
 export interface AdminProductDetail extends AdminProductRow {
+  /** Collection ids assigned to the product (admin contract). */
+  collection_ids?: number[];
   variants: Array<{
     id: number;
     name: string;

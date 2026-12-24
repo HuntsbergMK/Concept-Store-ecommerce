@@ -13,6 +13,7 @@ use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\Product;
+use App\Models\ProductCollection;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 
@@ -22,13 +23,26 @@ class ProductController
     {
         $q        = (string) Request::query('q', '');
         $category = (int) Request::query('category', '0');
+        $collection = (int) Request::query('collection_id', '0');
         $page     = max(1, (int) Request::query('page', '1'));
         $perPage  = max(1, min(60, (int) Request::query('per_page', '24')));
+        $onlyNew  = Request::query('new', '0') !== '0';
 
-        $result = Product::search($q, $category > 0 ? $category : null, $page, $perPage);
+        $result = Product::search($q, $category > 0 ? $category : null, $page, $perPage, false, $onlyNew, $collection > 0 ? $collection : null);
+
+        $collMap = ProductCollection::collectionIdsForProducts(array_map(
+            static fn (array $r): int => (int) $r['id'],
+            $result['items']
+        ));
 
         Response::json([
-            'items'    => array_map([self::class, 'summarize'], $result['items']),
+            'items'    => array_map(
+                static fn (array $row): array => array_merge(
+                    self::summarize($row),
+                    ['collections' => $collMap[(int) $row['id']] ?? []]
+                ),
+                $result['items']
+            ),
             'page'     => $page,
             'per_page' => $perPage,
             'total'    => $result['total'],
@@ -99,7 +113,7 @@ class ProductController
             'is_featured' => (int) ($row['is_featured'] ?? 0) === 1,
             'is_new'      => (int) ($row['is_new'] ?? 0) === 1,
             'in_stock'    => (int) ($row['total_stock'] ?? 0) > 0,
-            'image'       => isset($row['image_path']) ? (string) $row['image_path'] : null,
+            'image'       => isset($row['image_path']) && $row['image_path'] !== null ? (string) $row['image_path'] : null,
             'short_desc'  => (string) ($row['short_description'] ?? ''),
         ];
     }

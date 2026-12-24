@@ -18,6 +18,7 @@ use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\Product;
+use App\Models\ProductCollection;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Services\UploadService;
@@ -34,7 +35,7 @@ class AdminProductController
     {
         $body = Request::body();
         $name = trim((string) ($body['name'] ?? ''));
-        if ($name === '' || mb_strlen($name) > 200) {
+        if ($name === '' || strlen($name) > 200) {
             throw HttpException::badRequest('name_required');
         }
         $slug = $this->uniqueSlug((string) ($body['slug'] ?? '') !== '' ? (string) $body['slug'] : $this->slugify($name));
@@ -43,6 +44,8 @@ class AdminProductController
         if ($variants === []) {
             throw HttpException::badRequest('at_least_one_variant_required');
         }
+
+        $collectionIds = $this->normalizeCollectionIds($body['collection_ids'] ?? []);
 
         $pdo = Database::connection();
         $pdo->beginTransaction();
@@ -70,6 +73,9 @@ class AdminProductController
                     'attributes' => $v['attributes'] !== null ? json_encode($v['attributes']) : null,
                 ]);
             }
+            if ($collectionIds !== []) {
+                ProductCollection::setForProduct($productId, $collectionIds);
+            }
             $pdo->commit();
         } catch (\Throwable $e) {
             $pdo->rollBack();
@@ -87,6 +93,7 @@ class AdminProductController
         }
         $product['variants'] = ProductVariant::forProduct((int) $product['id']);
         $product['images'] = ProductImage::forProduct((int) $product['id']);
+        $product['collection_ids'] = ProductCollection::forIds((int) $product['id']);
         Response::json(['product' => $product]);
     }
 
@@ -159,6 +166,11 @@ class AdminProductController
             }
         }
 
+        // Collection links: sync only when the key is present.
+        if (array_key_exists('collection_ids', $body)) {
+            ProductCollection::setForProduct($id, $this->normalizeCollectionIds($body['collection_ids']));
+        }
+
         Response::json(['product' => Product::find($id), 'variants' => ProductVariant::forProduct($id)]);
     }
 
@@ -227,6 +239,85 @@ class AdminProductController
         (new UploadService())->delete((string) $image['path']);
         ProductImage::delete($id);
         Response::json(['deleted' => true, 'id' => $id]);
+    }
+
+    public function reorderImages(array $params): void
+    {
+        $id = (int) $params['id'];
+        if (Product::find($id) === null) {
+            throw HttpException::notFound('product_not_found');
+        }
+        $body = Request::body();
+        $order = $body['order'] ?? [];
+        if (!is_array($order)) {
+            throw HttpException::badRequest('order_must_be_array');
+        }
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            foreach ($order as $sortOrder => $imageId) {
+                $stmt = $pdo->prepare('UPDATE product_images SET sort_order = :sort WHERE id = :id AND product_id = :pid');
+                $stmt->execute(['sort' => $sortOrder, 'id' => $imageId, 'pid' => $id]);
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        Response::json(['reordered' => true]);
+    }
+
+    public function setPrimaryImage(array $params): void
+    {
+        $id = (int) $params['id'];
+        $imageId = (int) $params['imageId'];
+        if (Product::find($id) === null) {
+            throw HttpException::notFound('product_not_found');
+        }
+        $stmt = Database::connection()->prepare('SELECT * FROM product_images WHERE id = :id AND product_id = :pid LIMIT 1');
+        $stmt->execute(['id' => $imageId, 'pid' => $id]);
+        $image = $stmt->fetch();
+        if (!is_array($image)) {
+            throw HttpException::notFound('image_not_found');
+        }
+        // Set this image as primary and clear other primaries
+        $pdo = Database::connection();
+        $pdo->beginTransaction();
+        try {
+            // Clear all primary flags for this product
+            $pdo->prepare('UPDATE product_images SET is_primary = 0 WHERE product_id = :pid')->execute(['pid' => $id]);
+            // Set this image as primary
+            $pdo->prepare('UPDATE product_images SET is_primary = 1, sort_order = 0 WHERE id = :iid')->execute(['iid' => $imageId]);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+        Response::json(['set_primary' => true, 'image_id' => $imageId]);
+    }
+
+    /**
+     * Normalize collection_ids input to a list of positive ints.
+     *
+     * @return array<int>
+     */
+    private function normalizeCollectionIds(mixed $input): array
+    {
+        if ($input === null || $input === []) {
+            return [];
+        }
+        if (!is_array($input)) {
+            throw HttpException::badRequest('invalid_collection_ids');
+        }
+        $out = [];
+        foreach ($input as $cid) {
+            $cid = (int) $cid;
+            if ($cid <= 0) {
+                throw HttpException::badRequest('invalid_collection_ids');
+            }
+            $out[] = $cid;
+        }
+        return array_values(array_unique($out));
     }
 
     /**

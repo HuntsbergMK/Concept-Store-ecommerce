@@ -38,6 +38,8 @@ export interface AdminProductPayload {
   is_active?: number;
   is_featured?: number;
   is_new?: number;
+  /** Collection ids to attach (many-to-many product_collections link). */
+  collection_ids?: number[];
   variants?: Array<{
     name: string;
     sku: string;
