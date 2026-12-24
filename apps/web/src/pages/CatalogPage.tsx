@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useI18n } from '../i18n';
 import * as api from '../services/api';
 import { ProductGrid } from '../components/ProductGrid';
@@ -30,6 +30,9 @@ export function CatalogPage({
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [categoryOpen, setCategoryOpen] = useState(false);
+  const [collectionOpen, setCollectionOpen] = useState(false);
 
   useEffect(() => {
     api
@@ -110,106 +113,166 @@ export function CatalogPage({
         </p>
       </header>
 
-      {/* Category chips */}
-      <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label={t('category.filter')}>
+      {/* Filters control */}
+      <div className="mt-3">
         <button
           type="button"
-          onClick={() => {
-            setActive(undefined);
-            setPage(1);
-          }}
-          className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-            active === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
-          }`}
-          aria-current={active === undefined ? 'page' : undefined}
+          onClick={() => setFiltersOpen((v) => !v)}
+          aria-expanded={filtersOpen}
+          aria-controls="catalog-filters"
+          className="inline-flex items-center gap-2 rounded-full border border-stone-300 px-4 py-1.5 text-sm font-medium text-stone-700 hover:border-accent"
         >
-          {t('category.all')}
+          {filtersOpen ? t('catalog.hideFilters') : t('catalog.showFilters')}
+          <ChevronDown className={`h-4 w-4 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} aria-hidden />
         </button>
-        {categories.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => {
-              setActive(active === c.id ? undefined : c.id);
-              setPage(1);
-            }}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              active === c.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
-            }`}
-            aria-current={active === c.id ? 'page' : undefined}
-          >
-            {c.name}
-          </button>
-        ))}
       </div>
 
-      {/* Collection chips */}
-      {collections.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('collection.filter')}>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveCollection(undefined);
-              setPage(1);
-            }}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              activeCollection === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
-            }`}
-            aria-current={activeCollection === undefined ? 'page' : undefined}
-          >
-            {t('collections.label')}
-          </button>
-          {collections.map((col) => (
+      {filtersOpen && (
+        <div id="catalog-filters" className="mt-3 space-y-2">
+          {/* Category dropdown */}
+          <div className="rounded-lg border border-stone-200 bg-white">
             <button
-              key={col.id}
               type="button"
-              onClick={() => {
-                setActiveCollection(activeCollection === col.id ? undefined : col.id);
-                setPage(1);
-              }}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-                activeCollection === col.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
-              }`}
-              aria-current={activeCollection === col.id ? 'page' : undefined}
+              onClick={() => setCategoryOpen((v) => !v)}
+              aria-expanded={categoryOpen}
+              aria-controls="catalog-category-options"
+              className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-stone-800"
             >
-              {col.name}
+              <span>
+                {t('catalog.filters')} — {t('category.filter')}
+                {active !== undefined && (
+                  <span className="ml-1 text-accent">
+                    ({categories.find((c) => c.id === active)?.name ?? ''})
+                  </span>
+                )}
+              </span>
+              <ChevronDown className={`h-4 w-4 transition-transform ${categoryOpen ? 'rotate-180' : ''}`} aria-hidden />
             </button>
-          ))}
-        </div>
-      )}
+            {categoryOpen && (
+              <div id="catalog-category-options" className="flex flex-wrap gap-2 border-t border-stone-200 px-4 py-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActive(undefined);
+                    setPage(1);
+                  }}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                    active === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+                  }`}
+                  aria-current={active === undefined ? 'page' : undefined}
+                >
+                  {t('category.all')}
+                </button>
+                {categories.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setActive(active === c.id ? undefined : c.id);
+                      setPage(1);
+                    }}
+                    className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                      active === c.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+                    }`}
+                    aria-current={active === c.id ? 'page' : undefined}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
-      {/* Look chips */}
-      {looks.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('lookbook.filter')}>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveLook(undefined);
-              setPage(1);
-            }}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              activeLook === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
-            }`}
-            aria-current={activeLook === undefined ? 'page' : undefined}
-          >
-            {t('lookbook.title')}
-          </button>
-          {looks.map((look) => (
-            <button
-              key={look.id}
-              type="button"
-              onClick={() => {
-                setActiveLook(activeLook === look.id ? undefined : look.id);
-                setPage(1);
-              }}
-              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-                activeLook === look.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
-              }`}
-              aria-current={activeLook === look.id ? 'page' : undefined}
-            >
-              {look.name}
-            </button>
-          ))}
+          {/* Collection dropdown */}
+          {collections.length > 0 && (
+            <div className="rounded-lg border border-stone-200 bg-white">
+              <button
+                type="button"
+                onClick={() => setCollectionOpen((v) => !v)}
+                aria-expanded={collectionOpen}
+                aria-controls="catalog-collection-options"
+                className="flex w-full items-center justify-between px-4 py-2.5 text-sm font-medium text-stone-800"
+              >
+                <span>
+                  {t('collection.filter')}
+                  {activeCollection !== undefined && (
+                    <span className="ml-1 text-accent">
+                      ({collections.find((col) => col.id === activeCollection)?.name ?? ''})
+                    </span>
+                  )}
+                </span>
+                <ChevronDown className={`h-4 w-4 transition-transform ${collectionOpen ? 'rotate-180' : ''}`} aria-hidden />
+              </button>
+              {collectionOpen && (
+                <div id="catalog-collection-options" className="flex flex-wrap gap-2 border-t border-stone-200 px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveCollection(undefined);
+                      setPage(1);
+                    }}
+                    className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                      activeCollection === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+                    }`}
+                    aria-current={activeCollection === undefined ? 'page' : undefined}
+                  >
+                    {t('collections.label')}
+                  </button>
+                  {collections.map((col) => (
+                    <button
+                      key={col.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveCollection(activeCollection === col.id ? undefined : col.id);
+                        setPage(1);
+                      }}
+                      className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                        activeCollection === col.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+                      }`}
+                      aria-current={activeCollection === col.id ? 'page' : undefined}
+                    >
+                      {col.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Look chips */}
+          {looks.length > 0 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('lookbook.filter')}>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveLook(undefined);
+                  setPage(1);
+                }}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                  activeLook === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+                }`}
+                aria-current={activeLook === undefined ? 'page' : undefined}
+              >
+                {t('lookbook.title')}
+              </button>
+              {looks.map((look) => (
+                <button
+                  key={look.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveLook(activeLook === look.id ? undefined : look.id);
+                    setPage(1);
+                  }}
+                  className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                    activeLook === look.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+                  }`}
+                  aria-current={activeLook === look.id ? 'page' : undefined}
+                >
+                  {look.name}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

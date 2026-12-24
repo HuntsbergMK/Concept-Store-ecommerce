@@ -75,21 +75,13 @@ export function ProductCard({ product }: { product: ProductSummary }) {
     await handleAddVariant(selectedVariantId);
   };
 
-  // Whole-card click opens the unified popup
   const handleCardClick = () => {
     setShowPopup(true);
   };
 
   return (
     <>
-      <article
-        className="group relative flex cursor-pointer flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-        onClick={(e) => {
-          const target = e.target as HTMLElement;
-          if (target.closest('button') || target.closest('a')) return;
-          handleCardClick();
-        }}
-      >
+      <article className="group relative flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-xl">
         <div className="relative aspect-[3/4] overflow-hidden bg-stone-100 sm:aspect-[4/3]">
           {product.image ? (
             <img
@@ -145,10 +137,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                 type="button"
                 disabled={adding}
                 className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-accent hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleCardClick();
-                }}
+                onClick={handleCardClick}
               >
                 {adding ? t('product.added') : t('product.addToCart')}
               </button>
