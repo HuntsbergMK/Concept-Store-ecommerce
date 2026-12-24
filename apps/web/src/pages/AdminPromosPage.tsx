@@ -38,6 +38,7 @@ export function AdminPromosPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [formVisible, setFormVisible] = useState(false);
   const [form, setForm] = useState<PromoForm>(emptyForm());
   const [saving, setSaving] = useState(false);
 
@@ -60,6 +61,7 @@ export function AdminPromosPage() {
 
   const startEdit = (p: AdminPromo) => {
     setEditingId(p.id);
+    setFormVisible(true);
     setForm({
       code: p.code,
       name: p.name ?? '',
@@ -76,6 +78,7 @@ export function AdminPromosPage() {
 
   const startCreate = () => {
     setEditingId(null);
+    setFormVisible(false);
     setForm(emptyForm());
     setError(null);
   };
@@ -137,7 +140,7 @@ export function AdminPromosPage() {
         <h1 className="text-2xl font-bold text-stone-900">{t('admin.promosTitle')}</h1>
         <button
           type="button"
-          onClick={startCreate}
+          onClick={() => { setEditingId(null); setFormVisible(true); setForm(emptyForm()); setError(null); }}
           className="flex items-center gap-1 rounded bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
         >
           <Plus size={16} aria-hidden="true" />
@@ -224,7 +227,7 @@ export function AdminPromosPage() {
         </div>
       )}
 
-      {(editingId !== null || form.code !== '') && (
+      {(formVisible || editingId !== null) && (
         <div className="mt-8 rounded-lg border border-stone-200 bg-white p-6">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-lg font-semibold text-stone-900">
