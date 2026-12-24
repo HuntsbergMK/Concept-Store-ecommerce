@@ -48,7 +48,7 @@ export function Footer() {
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-stone-500">{t('footer.shopTitle')}</p>
             <ul className="mt-4 space-y-2 text-sm">
               <li>
-                <a href="#/category/" className="hover:text-accent">
+                <a href="#/catalog" className="hover:text-accent">
                   {t('footer.linkAll')}
                 </a>
               </li>

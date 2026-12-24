@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ImageIcon } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useI18n } from '../i18n';
 import * as api from '../services/api';
 import { ProductGrid } from '../components/ProductGrid';
@@ -7,14 +7,12 @@ import type { Category, ProductSummary } from '../types';
 
 const IMG = 'https://images.unsplash.com';
 const HERO_IMG = `${IMG}/photo-1441986300917-64674bd600d8?w=2400&q=80&auto=format&fit=crop`;
-const LOOKBOOK_1 = `${IMG}/photo-1483985988355-763728e1935b?w=1600&q=80&auto=format&fit=crop`;
 const CAT_IMG = [
   `${IMG}/photo-1490481651871-ab68de25d43d?w=800&q=80&auto=format&fit=crop`,
   `${IMG}/photo-1526170375885-4d8ecf77b99f?w=800&q=80&auto=format&fit=crop`,
   `${IMG}/photo-1512820790803-83ca734da794?w=800&q=80&auto=format&fit=crop`,
   `${IMG}/photo-1490481651871-ab68de25d43d?w=800&q=80&auto=format&fit=crop`,
 ];
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function hideBroken(e: React.SyntheticEvent<HTMLImageElement>): void {
   const img = e.currentTarget;
@@ -24,53 +22,19 @@ function hideBroken(e: React.SyntheticEvent<HTMLImageElement>): void {
   if (fallback instanceof HTMLElement) fallback.style.display = 'flex';
 }
 
-/** Fixed aspect-ratio image with graceful fallback (no broken boxes, no layout shift). */
-function SmartImage({
-  src,
-  alt,
-  ratio = 'aspect-[3/4]',
-  className = '',
-}: {
-  src: string | null | undefined;
-  alt: string;
-  ratio?: string;
-  className?: string;
-}) {
-  return (
-    <div className={`relative overflow-hidden bg-stone-100 ${ratio} ${className}`}>
-      {!src && (
-        <div data-img-fallback className="flex h-full w-full items-center justify-center text-stone-300">
-          <ImageIcon className="h-10 w-10" aria-hidden />
-        </div>
-      )}
-      {src && (
-        <img
-          src={src}
-          alt={alt}
-          loading="lazy"
-          onError={hideBroken}
-          className="h-full w-full object-cover transition-transform duration-500"
-        />
-      )}
-    </div>
-  );
-}
-
 export function HomePage() {
   const { t } = useI18n();
   const [featured, setFeatured] = useState<ProductSummary[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [email, setEmail] = useState('');
-  const [newsletterState, setNewsletterState] = useState<'idle' | 'error' | 'done'>('idle');
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         const [list, cats] = await Promise.all([
-          api.getProducts({ page: 1, per_page: 8 }),
+          api.getProducts({ page: 1, per_page: 8, new: 1 }),
           api.getCategories(),
         ]);
         if (cancelled) return;
@@ -87,16 +51,6 @@ export function HomePage() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const submitNewsletter = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!EMAIL_RE.test(email.trim())) {
-      setNewsletterState('error');
-      return;
-    }
-    setNewsletterState('done');
-    setEmail('');
-  };
 
   return (
     <div className="bg-canvas">
@@ -120,23 +74,23 @@ export function HomePage() {
           <p className="mt-4 max-w-xl text-lg text-stone-200">{t('hero.subtitle')}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
-              href="#/category/"
+              href="#/catalog/new"
               className="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand"
             >
               {t('hero.ctaNewDrop')}
               <ArrowRight className="h-4 w-4" aria-hidden />
             </a>
             <a
-              href="#/lookbook"
+              href="#/catalog"
               className="inline-flex items-center gap-2 rounded-lg border border-white/60 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
-              {t('hero.ctaLookbook')}
+              {t('hero.cta')}
             </a>
           </div>
         </div>
       </section>
 
-      {/* Featured drop strip — canvas light */}
+      {/* New arrivals — canvas light */}
       <section className="bg-canvas py-16 sm:py-20" aria-labelledby="home-products">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mb-8 flex items-end justify-between">
@@ -148,7 +102,7 @@ export function HomePage() {
                 {t('product.newArrivals')}
               </h2>
             </div>
-            <a href="#/category/" className="text-sm font-semibold text-accent hover:underline">
+            <a href="#/catalog/new" className="text-sm font-semibold text-accent hover:underline">
               {t('hero.cta')} →
             </a>
           </div>
@@ -197,31 +151,6 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Editorial lookbook / story split band — 50/50 image + copy + CTA to /about */}
-      <section className="bg-surface py-16 sm:py-20" aria-labelledby="home-editorial">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
-          <div className="overflow-hidden rounded-2xl">
-            <SmartImage src={LOOKBOOK_1} alt={t('home.lookbook1Alt')} ratio="aspect-[4/5]" className="rounded-2xl" />
-          </div>
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              {t('home.editorialEyebrow')}
-            </p>
-            <h2 id="home-editorial" className="mt-2 font-display text-2xl tracking-tight sm:text-4xl">
-              {t('home.editorialTitle')}
-            </h2>
-            <p className="mt-4 max-w-lg leading-relaxed text-stone-600">{t('home.editorialText')}</p>
-            <a
-              href="#/about"
-              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent"
-            >
-              {t('home.editorialCta')}
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </a>
-          </div>
-        </div>
-      </section>
-
       {/* Dark charcoal brand values + newsletter band */}
       <section className="bg-charcoal py-16 text-white sm:py-20" aria-labelledby="home-newsletter">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
@@ -251,39 +180,23 @@ export function HomePage() {
                 {t('newsletter.title')}
               </h2>
               <p className="mt-3 text-stone-300">{t('newsletter.text')}</p>
-              {newsletterState === 'done' ? (
-                <p className="mt-6 rounded-lg bg-white/10 px-4 py-3 text-sm font-semibold text-white" role="status">
-                  {t('newsletter.success')}
-                </p>
-              ) : (
-                <form onSubmit={submitNewsletter} className="mt-6 flex flex-col gap-2 sm:flex-row" noValidate>
-                  <label htmlFor="newsletter-email" className="sr-only">
-                    {t('newsletter.emailLabel')}
-                  </label>
-                  <input
-                    id="newsletter-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => {
-                      setEmail(e.target.value);
-                      setNewsletterState('idle');
-                    }}
-                    placeholder={t('newsletter.emailPlaceholder')}
-                    className="flex-1 rounded-lg border border-stone-600 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-stone-400 focus:border-accent"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent/80"
-                  >
-                    {t('newsletter.cta')}
-                  </button>
-                </form>
-              )}
-              {newsletterState === 'error' && (
-                <p className="mt-3 text-sm font-medium text-accent-soft" role="alert">
-                  {t('newsletter.invalidEmail')}
-                </p>
-              )}
+              <form onSubmit={(e) => e.preventDefault()} className="mt-6 flex flex-col gap-2 sm:flex-row" noValidate>
+                <label htmlFor="newsletter-email" className="sr-only">
+                  {t('newsletter.emailLabel')}
+                </label>
+                <input
+                  id="newsletter-email"
+                  type="email"
+                  placeholder={t('newsletter.emailPlaceholder')}
+                  className="flex-1 rounded-lg border border-stone-600 bg-white/5 px-4 py-3 text-sm text-white placeholder:text-stone-400 focus:border-accent"
+                />
+                <button
+                  type="submit"
+                  className="rounded-lg bg-accent px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent/80"
+                >
+                  {t('newsletter.cta')}
+                </button>
+              </form>
             </div>
           </div>
         </div>

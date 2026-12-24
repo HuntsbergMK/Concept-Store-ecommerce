@@ -10,12 +10,11 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   const { t, lang } = useI18n();
   const { refresh } = useCart();
   const [adding, setAdding] = useState(false);
-  const [showVariantPopup, setShowVariantPopup] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [loadingVariants, setLoadingVariants] = useState(false);
   const [selectedVariantId, setSelectedVariantId] = useState<number | null>(null);
   const [popupImage, setPopupImage] = useState<string | null>(null);
-  const [showQuickView, setShowQuickView] = useState(false);
   const popupRef = useRef<HTMLDivElement>(null);
 
   const priceMkd = formatMoneyFromEur(product.price_minor, lang === 'mk' ? 'mk-MK' : 'en-GB');
@@ -23,20 +22,19 @@ export function ProductCard({ product }: { product: ProductSummary }) {
 
   // Close popup when clicking outside
   useEffect(() => {
-    if (!showVariantPopup && !showQuickView) return;
+    if (!showPopup) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
-        setShowVariantPopup(false);
-        setShowQuickView(false);
+        setShowPopup(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [showVariantPopup, showQuickView]);
+  }, [showPopup]);
 
-  // Fetch variants when popup opens
+  // Fetch variants when the popup opens (single popup: info + variants + add to cart)
   useEffect(() => {
-    if (!showVariantPopup) return;
+    if (!showPopup) return;
     setLoadingVariants(true);
     api
       .getProduct(product.slug)
@@ -55,50 +53,31 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         }
       })
       .catch(() => {
-        // If fetch fails, fall back to direct add with variant_id from summary
-        if (product.variant_id) {
-          handleAddVariant(product.variant_id);
-        }
+        // Fetch failed — keep summary data; add-to-cart fallback handled below
       })
       .finally(() => setLoadingVariants(false));
-  }, [showVariantPopup, product.slug, product.variant_id, product.image]);
+  }, [showPopup, product.slug, product.image]);
 
   const handleAddVariant = async (variantId: number) => {
     setAdding(true);
     try {
       await api.addToCart(variantId, 1);
       await refresh();
-      setShowVariantPopup(false);
+      setShowPopup(false);
       setTimeout(() => setAdding(false), 1500);
     } catch {
       setAdding(false);
     }
   };
 
-  const handleQuickAdd = async () => {
-    if (!product.in_stock) return;
-
-    // Always show popup to select variant (fetches variants on open)
-    setShowVariantPopup(true);
-  };
-
-  const handleQuickView = () => {
-    setShowQuickView(true);
-    // Fetch product details for the quick view
-    api
-      .getProduct(product.slug)
-      .then((p) => {
-        const imgPath = p.images?.[0]?.path || product.image;
-        setPopupImage(imgPath);
-      })
-      .catch(() => {
-        setPopupImage(product.image);
-      });
-  };
-
   const handleVariantSelect = async () => {
     if (!selectedVariantId) return;
     await handleAddVariant(selectedVariantId);
+  };
+
+  // Whole-card click opens the unified popup
+  const handleCardClick = () => {
+    setShowPopup(true);
   };
 
   return (
@@ -108,7 +87,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
         onClick={(e) => {
           const target = e.target as HTMLElement;
           if (target.closest('button') || target.closest('a')) return;
-          handleQuickView();
+          handleCardClick();
         }}
       >
         <div className="relative aspect-[3/4] overflow-hidden bg-stone-100 sm:aspect-[4/3]">
@@ -161,159 +140,42 @@ export function ProductCard({ product }: { product: ProductSummary }) {
             </div>
             {!product.in_stock ? (
               <span className="text-xs font-medium text-stone-400">{t('product.outOfStock')}</span>
-            ) : product.variant_id ? (
+            ) : (
               <button
                 type="button"
                 disabled={adding}
                 className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-accent hover:shadow-md disabled:cursor-not-allowed disabled:opacity-40"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleQuickAdd();
+                  handleCardClick();
                 }}
               >
                 {adding ? t('product.added') : t('product.addToCart')}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-all duration-200 hover:bg-accent hover:shadow-md"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleQuickView();
-                }}
-              >
-                {t('product.viewDetails')}
               </button>
             )}
           </div>
         </div>
       </article>
 
-      {/* Quick view popup — full details in 4:3 format, same size as variant popup */}
-      {showQuickView && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md transition-all duration-500 ease-out"
-          style={{ animation: 'fadeIn 0.4s ease-out' }}
-          role="dialog"
-          aria-modal="true"
-          aria-label={product.name}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setShowQuickView(false);
-          }}
-        >
-          <div
-            ref={popupRef}
-            className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out md:max-w-3xl"
-            style={{ animation: 'zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
-          >
-            <div className="grid gap-0 sm:grid-cols-2">
-              {/* Product image — 4:3 aspect ratio */}
-              <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
-                {popupImage || product.image ? (
-                  <img
-                    src={popupImage ? (popupImage.startsWith('http') ? popupImage : `/${popupImage}`) : product.image ? (product.image.startsWith('http') ? product.image : `/${product.image}`) : undefined}
-                    alt={product.name}
-                    className="h-full w-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-stone-300">
-                    <ShoppingBag className="h-20 w-20" />
-                  </div>
-                )}
-                {/* Close button */}
-                <button
-                  type="button"
-                  onClick={() => setShowQuickView(false)}
-                  className="absolute right-3 top-3 rounded-full bg-white/90 p-2 text-stone-600 shadow-sm transition hover:bg-white hover:text-stone-900"
-                  aria-label={t('common.close')}
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              {/* Product details */}
-              <div className="flex flex-col p-6">
-                {product.category && (
-                  <span className="text-xs font-medium uppercase tracking-wide text-stone-400">
-                    {product.category.name}
-                  </span>
-                )}
-                <h2 className="mt-1 text-2xl font-bold text-stone-900">{product.name}</h2>
-
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-brand">{priceMkd}</span>
-                  <span className="text-sm text-stone-500">≈ {priceEur}</span>
-                </div>
-
-                {product.short_desc && (
-                  <p className="mt-4 text-sm leading-relaxed text-stone-600">{product.short_desc}</p>
-                )}
-
-                {/* Product details section */}
-                {product.description && (
-                  <div className="mt-4 border-t border-stone-200 pt-4">
-                    <p className="text-sm leading-relaxed text-stone-600">{product.description}</p>
-                  </div>
-                )}
-
-                {/* Material info if available */}
-                {product.material && (
-                  <div className="mt-4 border-t border-stone-200 pt-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Материјал</p>
-                    <p className="mt-1 text-sm text-stone-600">{product.material}</p>
-                  </div>
-                )}
-
-                {/* Care instructions if available */}
-                {product.care_instructions && (
-                  <div className="mt-4 border-t border-stone-200 pt-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Одржување</p>
-                    <p className="mt-1 text-sm text-stone-600">{product.care_instructions}</p>
-                  </div>
-                )}
-
-                <div className="mt-auto flex gap-2 pt-6">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowQuickView(false);
-                      setShowVariantPopup(true);
-                    }}
-                    disabled={!product.in_stock || adding}
-                    className="flex-1 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-accent hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <ShoppingBag className="mr-2 inline h-4 w-4" />
-                    {t('product.addToCart')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Variant selection popup — mini product card */}
-      {showVariantPopup && (
+      {/* Unified product popup — info + variants + add to cart, landscape ~1.6:1 */}
+      {showPopup && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm transition-all duration-500 ease-out"
           style={{ animation: 'fadeIn 0.4s ease-out' }}
           role="dialog"
           aria-modal="true"
-          aria-label={t('product.selectVariant')}
+          aria-label={product.name}
           onClick={(e) => {
-            if (e.target === e.currentTarget) setShowVariantPopup(false);
+            if (e.target === e.currentTarget) setShowPopup(false);
           }}
         >
           <div
             ref={popupRef}
-            className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out md:max-w-3xl"
+            className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-500 ease-out sm:h-[560px] sm:max-h-[90vh] sm:flex-row"
             style={{ animation: 'zoomIn 0.5s cubic-bezier(0.16, 1, 0.3, 1)' }}
           >
-            {/* Product image header — 4:3 format */}
-            <div className="relative aspect-[4/3] overflow-hidden bg-stone-100">
+            {/* Left: product image — fills the height, ~58% of the popup width */}
+            <div className="relative min-h-56 shrink-0 overflow-hidden bg-stone-100 sm:h-auto sm:w-[58%]">
               {popupImage || product.image ? (
                 <img
                   src={popupImage ? (popupImage.startsWith('http') ? popupImage : `/${popupImage}`) : product.image ? (product.image.startsWith('http') ? product.image : `/${product.image}`) : undefined}
@@ -331,7 +193,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
               {/* Close button overlay */}
               <button
                 type="button"
-                onClick={() => setShowVariantPopup(false)}
+                onClick={() => setShowPopup(false)}
                 className="absolute right-3 top-3 rounded-full bg-white/90 p-1.5 text-stone-600 shadow-sm transition hover:bg-white hover:text-stone-900"
                 aria-label={t('common.close')}
               >
@@ -344,28 +206,29 @@ export function ProductCard({ product }: { product: ProductSummary }) {
               )}
             </div>
 
-            <div className="p-5">
-              {/* Product name + price */}
+            {/* Right: details + variants + add to cart — scrollable if needed */}
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-5">
+              {product.category && (
+                <span className="text-xs font-medium uppercase tracking-wide text-stone-400">
+                  {product.category.name}
+                </span>
+              )}
               <h2 className="text-lg font-bold text-stone-900">{product.name}</h2>
               <div className="mt-1 flex items-baseline gap-2">
-                <span className="text-xl font-bold text-brand">
-                  {formatMoneyFromEur(product.price_minor, lang === 'mk' ? 'mk-MK' : 'en-GB')}
-                </span>
-                <span className="text-sm text-stone-500">
-                  ≈ {formatMoney(product.price_minor, 'EUR', lang === 'mk' ? 'mk-MK' : 'en-GB')}
-                </span>
+                <span className="text-xl font-bold text-brand">{priceMkd}</span>
+                <span className="text-sm text-stone-500">≈ {priceEur}</span>
               </div>
+
+              {product.short_desc && (
+                <p className="mt-2 text-sm leading-relaxed text-stone-600">{product.short_desc}</p>
+              )}
 
               {/* Variants */}
               {loadingVariants ? (
-                <div className="mt-6 py-6 text-center text-sm text-stone-500">
+                <div className="mt-4 py-4 text-center text-sm text-stone-500">
                   {t('common.loading')}
                 </div>
-              ) : variants.length === 0 ? (
-                <div className="mt-6 py-6 text-center text-sm text-stone-500">
-                  {t('product.outOfStock')}
-                </div>
-              ) : (
+              ) : variants.length > 0 ? (
                 <>
                   <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-stone-500">
                     {t('product.selectVariant')}
@@ -412,7 +275,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                     type="button"
                     disabled={!selectedVariantId || adding}
                     onClick={handleVariantSelect}
-                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     {adding ? (
                       <>
@@ -427,6 +290,53 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                     )}
                   </button>
                 </>
+              ) : (
+                <div className="mt-4 py-4 text-center text-sm text-stone-500">
+                  {t('product.outOfStock')}
+                </div>
+              )}
+
+              {/* Fallback: no active variants but summary has a default variant in stock */}
+              {!loadingVariants && variants.length === 0 && product.variant_id && product.in_stock && (
+                <button
+                  type="button"
+                  disabled={adding}
+                  onClick={() => handleAddVariant(product.variant_id!)}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-white transition hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {adding ? (
+                    <>
+                      <Check className="h-4 w-4" />
+                      {t('product.added')}
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="h-4 w-4" />
+                      {t('product.addToCart')}
+                    </>
+                  )}
+                </button>
+              )}
+
+              {/* Extra details — scrollable so the popup keeps the same overall size */}
+              {(product.description || product.material || product.care_instructions) && (
+                <div className="mt-3 max-h-40 space-y-3 overflow-y-auto border-t border-stone-200 pt-3">
+                  {product.description && (
+                    <p className="text-sm leading-relaxed text-stone-600">{product.description}</p>
+                  )}
+                  {product.material && (
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Материјал</p>
+                      <p className="mt-1 text-sm text-stone-600">{product.material}</p>
+                    </div>
+                  )}
+                  {product.care_instructions && (
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-stone-500">Одржување</p>
+                      <p className="mt-1 text-sm text-stone-600">{product.care_instructions}</p>
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           </div>

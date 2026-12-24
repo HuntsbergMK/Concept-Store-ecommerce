@@ -1,21 +1,27 @@
-// Hash-based routing: #/ , #/category/<slug> , #/product/<slug> , #/cart , #/checkout , #/order/<id> , #/admin[/<section>]
+// Hash-based routing: #/ , #/catalog[?q=] , #/catalog/new , #/category/<slug> , #/product/<slug> , #/cart , #/checkout , #/order/<id> , #/admin[/<section>]
 import { useEffect, useState } from 'react';
 
 export interface Route {
-  view: 'home' | 'category' | 'product' | 'cart' | 'checkout' | 'order' | 'admin' | 'about' | 'contact' | 'terms' | 'privacy' | 'shipping' | 'collections' | 'lookbook';
+  view: 'home' | 'category' | 'catalog' | 'product' | 'cart' | 'checkout' | 'order' | 'admin' | 'about' | 'contact' | 'terms' | 'privacy' | 'shipping' | 'collections' | 'lookbook';
   slug?: string;
   id?: string;
-  adminSection?: 'dashboard' | 'products' | 'orders' | 'categories' | 'collections' | 'promos';
+  query?: string;
+  filter?: 'new';
+  adminSection?: 'dashboard' | 'products' | 'orders' | 'categories' | 'collections' | 'looks' | 'promos';
 }
 
 export function parseHash(hash: string): Route {
-  const clean = hash.replace(/^#\/?/, '');
-  const parts = clean.split('/').filter(Boolean);
+  const clean = hash.replace(/^#\//, '');
+  const [pathPart = '', queryPart] = clean.split('?');
+  const parts = pathPart.split('/').filter(Boolean);
   if (parts.length === 0) return { view: 'home' };
   const [head, second] = parts as [string, string | undefined];
+  const query = queryPart ? decodeURIComponent(queryPart.replace(/^q=/, '')) : undefined;
   switch (head) {
+    case 'catalog':
+      return { view: 'catalog', query, filter: second === 'new' ? 'new' : undefined };
     case 'category':
-      return second ? { view: 'category', slug: decodeURIComponent(second) } : { view: 'home' };
+      return second ? { view: 'category', slug: decodeURIComponent(second), query } : { view: 'home' };
     case 'product':
       return second ? { view: 'product', slug: decodeURIComponent(second) } : { view: 'home' };
     case 'cart':
@@ -26,7 +32,7 @@ export function parseHash(hash: string): Route {
       return second ? { view: 'order', id: second } : { view: 'home' };
     case 'admin': {
       const section = second as Route['adminSection'] | undefined;
-      const valid: Array<Route['adminSection']> = ['dashboard', 'products', 'orders', 'categories', 'collections', 'promos'];
+      const valid: Array<Route['adminSection']> = ['dashboard', 'products', 'orders', 'categories', 'collections', 'looks', 'promos'];
       return { view: 'admin', adminSection: section && valid.includes(section) ? section : 'dashboard' };
     }
     case 'about':

@@ -18,6 +18,7 @@ use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\Product;
+use App\Models\LookProduct;
 use App\Models\ProductCollection;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
@@ -46,6 +47,7 @@ class AdminProductController
         }
 
         $collectionIds = $this->normalizeCollectionIds($body['collection_ids'] ?? []);
+        $lookIds = $this->normalizeLookIds($body['look_ids'] ?? []);
 
         $pdo = Database::connection();
         $pdo->beginTransaction();
@@ -76,6 +78,9 @@ class AdminProductController
             if ($collectionIds !== []) {
                 ProductCollection::setForProduct($productId, $collectionIds);
             }
+            if ($lookIds !== []) {
+                LookProduct::setForProduct($productId, $lookIds);
+            }
             $pdo->commit();
         } catch (\Throwable $e) {
             $pdo->rollBack();
@@ -94,6 +99,7 @@ class AdminProductController
         $product['variants'] = ProductVariant::forProduct((int) $product['id']);
         $product['images'] = ProductImage::forProduct((int) $product['id']);
         $product['collection_ids'] = ProductCollection::forIds((int) $product['id']);
+        $product['look_ids'] = LookProduct::forIds((int) $product['id']);
         Response::json(['product' => $product]);
     }
 
@@ -169,6 +175,11 @@ class AdminProductController
         // Collection links: sync only when the key is present.
         if (array_key_exists('collection_ids', $body)) {
             ProductCollection::setForProduct($id, $this->normalizeCollectionIds($body['collection_ids']));
+        }
+
+        // Look links: sync only when the key is present.
+        if (array_key_exists('look_ids', $body)) {
+            LookProduct::setForProduct($id, $this->normalizeLookIds($body['look_ids']));
         }
 
         Response::json(['product' => Product::find($id), 'variants' => ProductVariant::forProduct($id)]);
@@ -316,6 +327,30 @@ class AdminProductController
                 throw HttpException::badRequest('invalid_collection_ids');
             }
             $out[] = $cid;
+        }
+        return array_values(array_unique($out));
+    }
+
+    /**
+     * Normalize look_ids input to a list of positive ints.
+     *
+     * @return array<int>
+     */
+    private function normalizeLookIds(mixed $input): array
+    {
+        if ($input === null || $input === []) {
+            return [];
+        }
+        if (!is_array($input)) {
+            throw HttpException::badRequest('invalid_look_ids');
+        }
+        $out = [];
+        foreach ($input as $lid) {
+            $lid = (int) $lid;
+            if ($lid <= 0) {
+                throw HttpException::badRequest('invalid_look_ids');
+            }
+            $out[] = $lid;
         }
         return array_values(array_unique($out));
     }

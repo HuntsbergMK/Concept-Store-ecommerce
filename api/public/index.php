@@ -14,6 +14,7 @@ use App\Core\Response;
 use App\Core\Router;
 use App\Controllers\AdminCategoryController;
 use App\Controllers\AdminCollectionController;
+use App\Controllers\AdminLookController;
 use App\Controllers\AdminOrderController;
 use App\Controllers\AdminProductController;
 use App\Controllers\AdminPromoController;
@@ -21,6 +22,7 @@ use App\Controllers\AuthController;
 use App\Controllers\CartController;
 use App\Controllers\CategoryController;
 use App\Controllers\CollectionController;
+use App\Controllers\LookbookController;
 use App\Controllers\OrderController;
 use App\Controllers\ProductController;
 use App\Controllers\WebhookController;
@@ -69,6 +71,8 @@ $router->get('/api/categories', [CategoryController::class, 'index']);
 $router->get('/api/categories/{slug}', [CategoryController::class, 'show']);
 $router->get('/api/collections', [CollectionController::class, 'index']);
 $router->get('/api/collections/{slug}', [CollectionController::class, 'show']);
+$router->get('/api/lookbook', [LookbookController::class, 'index']);
+$router->get('/api/lookbook/{slug}', [LookbookController::class, 'show']);
 
 // ---- Cart (session; CSRF applies to POST/PATCH/DELETE via the Router gate) ----
 $router->get('/api/cart', [CartController::class, 'index']);
@@ -101,6 +105,8 @@ $router->get('/api/admin/products/{id}', [AdminProductController::class, 'show']
 $router->put('/api/admin/products/{id}', [AdminProductController::class, 'update'], $admin);
 $router->delete('/api/admin/products/{id}', [AdminProductController::class, 'destroy'], $admin);
 $router->post('/api/admin/products/{id}/images', [AdminProductController::class, 'uploadImages'], $admin);
+$router->post('/api/admin/products/{id}/images/reorder', [AdminProductController::class, 'reorderImages'], $admin);
+$router->post('/api/admin/products/{id}/images/{imageId}/primary', [AdminProductController::class, 'setPrimaryImage'], $admin);
 $router->delete('/api/admin/images/{id}', [AdminProductController::class, 'deleteImage'], $admin);
 
 $router->get('/api/admin/categories', [AdminCategoryController::class, 'index'], $admin);
@@ -113,6 +119,12 @@ $router->post('/api/admin/collections', [AdminCollectionController::class, 'stor
 $router->put('/api/admin/collections/{id}', [AdminCollectionController::class, 'update'], $admin);
 $router->post('/api/admin/collections/{id}/image', [AdminCollectionController::class, 'uploadImage'], $admin);
 $router->delete('/api/admin/collections/{id}', [AdminCollectionController::class, 'destroy'], $admin);
+
+$router->get('/api/admin/looks', [AdminLookController::class, 'index'], $admin);
+$router->post('/api/admin/looks', [AdminLookController::class, 'store'], $admin);
+$router->put('/api/admin/looks/{id}', [AdminLookController::class, 'update'], $admin);
+$router->post('/api/admin/looks/{id}/image', [AdminLookController::class, 'uploadImage'], $admin);
+$router->delete('/api/admin/looks/{id}', [AdminLookController::class, 'destroy'], $admin);
 
 // Promo routes
 $router->get('/api/admin/promos', [AdminPromoController::class, 'index'], $admin);

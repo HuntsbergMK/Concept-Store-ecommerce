@@ -49,7 +49,7 @@ export function CartPage() {
         <p className="mt-2 text-stone-500">{t('cart.empty')}</p>
         <button
           type="button"
-          onClick={() => navigate('category/')}
+          onClick={() => navigate('catalog')}
           className="mt-6 rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white hover:bg-accent"
         >
           {t('cart.emptyCta')}
@@ -200,7 +200,7 @@ export function CartPage() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('category/')}
+            onClick={() => navigate('catalog')}
             className="mt-2 w-full rounded-lg border border-stone-300 px-6 py-2.5 text-sm font-medium hover:bg-stone-100"
           >
             {t('cart.emptyCta')}

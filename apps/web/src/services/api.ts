@@ -6,6 +6,7 @@ import type {
   ApiError,
   Cart,
   Category,
+  Look,
   Order,
   OrderResponse,
   Product,
@@ -102,6 +103,7 @@ export function getProducts(params: {
   q?: string;
   category?: number | null;
   collection_id?: number | null;
+  look_id?: number | null;
   new?: number | 0 | 1;
   page?: number;
   per_page?: number;
@@ -110,6 +112,7 @@ export function getProducts(params: {
   if (params.q) qs.set('q', params.q);
   if (params.category) qs.set('category', String(params.category));
   if (params.collection_id) qs.set('collection_id', String(params.collection_id));
+  if (params.look_id) qs.set('look_id', String(params.look_id));
   if (params.new) qs.set('new', '1');
   qs.set('page', String(params.page ?? 1));
   qs.set('per_page', String(params.per_page ?? 24));
@@ -126,6 +129,20 @@ export function getCategories(): Promise<Category[]> {
 
 export function getCollections(): Promise<{ collections: AdminCollection[] }> {
   return request<{ collections: AdminCollection[] }>('GET', '/collections');
+}
+
+/** Active looks only (storefront lookbook). */
+export async function getLookbook(): Promise<Look[]> {
+  const res = await request<{ looks: Look[] }>('GET', '/lookbook');
+  return res.looks ?? [];
+}
+
+/** Look detail + its products (GET /api/lookbook/{slug}). */
+export function getLook(slug: string): Promise<{ look: Look; products: ProductSummary[] }> {
+  return request<{ look: Look; products: ProductSummary[] }>(
+    'GET',
+    `/lookbook/${encodeURIComponent(slug)}`,
+  );
 }
 
 // ---- Cart ----
@@ -238,6 +255,8 @@ export interface AdminProductPayload {
   is_new?: number;
   /** Collection ids to attach (many-to-many product_collections link). */
   collection_ids?: number[];
+  /** Look ids to attach (many-to-many look_products link). */
+  look_ids?: number[];
   variants: AdminVariantPayload[];
 }
 
@@ -266,6 +285,8 @@ export interface AdminProductRow {
 export interface AdminProductDetail extends AdminProductRow {
   /** Collection ids assigned to the product (admin contract). */
   collection_ids?: number[];
+  /** Look ids assigned to the product (admin contract). */
+  look_ids?: number[];
   variants: Array<{
     id: number;
     name: string;
@@ -321,6 +342,36 @@ export function adminUploadCollectionImage(id: number, file: File): Promise<{ co
 
 export function adminDeleteCollection(id: number): Promise<{ deleted: true; id: number }> {
   return request<{ deleted: true; id: number }>('DELETE', `/admin/collections/${id}`);
+}
+
+export interface AdminLookPayload {
+  name: string;
+  slug?: string;
+  caption?: string | null;
+  is_active?: number | boolean;
+  sort_order?: number;
+}
+
+export function adminListLooks(): Promise<{ looks: Look[] }> {
+  return request<{ looks: Look[] }>('GET', '/admin/looks');
+}
+
+export function adminCreateLook(payload: AdminLookPayload): Promise<{ look: Look }> {
+  return request<{ look: Look }>('POST', '/admin/looks', payload);
+}
+
+export function adminUpdateLook(id: number, payload: Partial<AdminLookPayload>): Promise<{ look: Look }> {
+  return request<{ look: Look }>('PUT', `/admin/looks/${id}`, payload);
+}
+
+export function adminDeleteLook(id: number): Promise<{ deleted: true; id: number }> {
+  return request<{ deleted: true; id: number }>('DELETE', `/admin/looks/${id}`);
+}
+
+export function adminUploadLookImage(id: number, file: File): Promise<{ look: Look }> {
+  const form = new FormData();
+  form.append('image', file);
+  return request<{ look: Look }>('POST', `/admin/looks/${id}/image`, form);
 }
 
 export interface AdminPromo {
@@ -445,4 +496,4 @@ export function adminDeletePromo(id: number): Promise<{ deleted: true; id: numbe
   return request<{ deleted: true; id: number }>('DELETE', `/admin/promos/${id}`);
 }
 
-export type { ProductSummary };
+export type { Look, ProductSummary };

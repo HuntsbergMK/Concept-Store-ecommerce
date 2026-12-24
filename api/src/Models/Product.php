@@ -20,7 +20,7 @@ class Product extends Model
      *
      * @return array{items: array<int, array<string, mixed>>, total: int}
      */
-    public static function search(string $q, ?int $categoryId, int $page, int $perPage, bool $includeInactive = false, bool $onlyNew = false, ?int $collectionId = null): array
+    public static function search(string $q, ?int $categoryId, int $page, int $perPage, bool $includeInactive = false, bool $onlyNew = false, ?int $collectionId = null, ?int $lookId = null): array
     {
         $where = [];
         $params = [];
@@ -42,6 +42,10 @@ class Product extends Model
         if ($collectionId !== null && $collectionId > 0) {
             $where[] = 'EXISTS (SELECT 1 FROM product_collections pc WHERE pc.product_id = p.id AND pc.collection_id = :coll)';
             $params['coll'] = $collectionId;
+        }
+        if ($lookId !== null && $lookId > 0) {
+            $where[] = 'EXISTS (SELECT 1 FROM look_products lp WHERE lp.product_id = p.id AND lp.look_id = :look)';
+            $params['look'] = $lookId;
         }
         $whereSql = $where === [] ? '' : ' WHERE ' . implode(' AND ', $where);
 

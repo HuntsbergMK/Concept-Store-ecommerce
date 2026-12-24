@@ -13,6 +13,7 @@ use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\Response;
 use App\Models\Product;
+use App\Models\LookProduct;
 use App\Models\ProductCollection;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
@@ -24,22 +25,25 @@ class ProductController
         $q        = (string) Request::query('q', '');
         $category = (int) Request::query('category', '0');
         $collection = (int) Request::query('collection_id', '0');
+        $look       = (int) Request::query('look_id', '0');
         $page     = max(1, (int) Request::query('page', '1'));
         $perPage  = max(1, min(60, (int) Request::query('per_page', '24')));
         $onlyNew  = Request::query('new', '0') !== '0';
 
-        $result = Product::search($q, $category > 0 ? $category : null, $page, $perPage, false, $onlyNew, $collection > 0 ? $collection : null);
+        $result = Product::search($q, $category > 0 ? $category : null, $page, $perPage, false, $onlyNew, $collection > 0 ? $collection : null, $look > 0 ? $look : null);
 
-        $collMap = ProductCollection::collectionIdsForProducts(array_map(
-            static fn (array $r): int => (int) $r['id'],
-            $result['items']
-        ));
+        $itemIds = array_map(static fn (array $r): int => (int) $r['id'], $result['items']);
+        $collMap = ProductCollection::collectionIdsForProducts($itemIds);
+        $lookMap = LookProduct::lookIdsForProducts($itemIds);
 
         Response::json([
             'items'    => array_map(
                 static fn (array $row): array => array_merge(
                     self::summarize($row),
-                    ['collections' => $collMap[(int) $row['id']] ?? []]
+                    [
+                        'collections' => $collMap[(int) $row['id']] ?? [],
+                        'looks'       => $lookMap[(int) $row['id']] ?? [],
+                    ]
                 ),
                 $result['items']
             ),

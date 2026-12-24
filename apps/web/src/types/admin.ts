@@ -40,6 +40,8 @@ export interface AdminProductPayload {
   is_new?: number;
   /** Collection ids to attach (many-to-many product_collections link). */
   collection_ids?: number[];
+  /** Look ids to attach (many-to-many look_products link). */
+  look_ids?: number[];
   variants?: Array<{
     name: string;
     sku: string;

@@ -3,6 +3,7 @@ import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import { HomePage } from './pages/HomePage';
+import { CatalogPage } from './pages/CatalogPage';
 import { CategoryPage } from './pages/CategoryPage';
 import { ProductPage } from './pages/ProductPage';
 import { CartPage } from './pages/CartPage';
@@ -24,6 +25,9 @@ export default function App() {
   switch (route.view) {
     case 'category':
       page = <CategoryPage slug={route.slug} />;
+      break;
+    case 'catalog':
+      page = <CatalogPage newOnly={route.filter === 'new'} initialQuery={route.query} />;
       break;
     case 'product':
       page = <ProductPage slug={route.slug} />;

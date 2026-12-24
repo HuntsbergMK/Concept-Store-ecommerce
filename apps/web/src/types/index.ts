@@ -30,6 +30,8 @@ export interface ProductSummary {
   is_new: boolean;
   /** Collection ids this product belongs to (many-to-many). */
   collections?: number[];
+  /** Look ids this product belongs to (many-to-many look_products). */
+  looks?: number[];
   in_stock: boolean;
   image: string | null;
   short_desc: string;
@@ -170,6 +172,19 @@ export interface OrderResponse {
     currency?: string;
     pay_url?: string;
   } | null;
+}
+
+export interface Look {
+  id: number;
+  name: string;
+  slug: string;
+  caption?: string | null;
+  image_path?: string | null;
+  is_active: boolean;
+  sort_order: number;
+  product_count?: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface ProductList {

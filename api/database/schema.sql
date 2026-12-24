@@ -17,6 +17,8 @@ DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS categories;
 DROP TABLE IF EXISTS collections;
 DROP TABLE IF EXISTS product_collections;
+DROP TABLE IF EXISTS look_products;
+DROP TABLE IF EXISTS looks;
 DROP TABLE IF EXISTS shipping_zones;
 DROP TABLE IF EXISTS site_settings;
 DROP TABLE IF EXISTS users;
@@ -98,6 +100,35 @@ CREATE TABLE product_collections (
     KEY idx_pc_collection (collection_id),
     CONSTRAINT fk_pc_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
     CONSTRAINT fk_pc_collection FOREIGN KEY (collection_id) REFERENCES collections (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+CREATE TABLE looks (
+    id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name        VARCHAR(140) NOT NULL,
+    slug        VARCHAR(160) NOT NULL,
+    caption     TEXT NULL,
+    image_path  VARCHAR(500) NULL,
+    is_active   TINYINT(1) NOT NULL DEFAULT 1,
+    sort_order  INT NOT NULL DEFAULT 0,
+    created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_looks_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+-- look_products: many-to-many product <-> look links.
+-- Migration note: schema.sql is the source of truth for fresh installs.
+-- To apply these tables to an EXISTING dev DB without dropping anything, use:
+--   api/database/migrations/2024_12_24_lookbook.sql
+CREATE TABLE look_products (
+    product_id  INT UNSIGNED NOT NULL,
+    look_id     INT UNSIGNED NOT NULL,
+    PRIMARY KEY (product_id, look_id),
+    KEY idx_lp_product (product_id),
+    CONSTRAINT fk_lp_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
+    CONSTRAINT fk_lp_look FOREIGN KEY (look_id) REFERENCES looks (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------

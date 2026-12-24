@@ -67,7 +67,7 @@ export function ProductPage({ slug }: ProductPageProps) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-24 text-center sm:px-6">
         <p className="text-lg font-semibold">{t('common.error')}</p>
-        <a href="#/category/" className="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent">
+        <a href="#/catalog" className="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent">
           {t('cart.emptyCta')}
         </a>
       </div>

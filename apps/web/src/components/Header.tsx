@@ -5,10 +5,10 @@ import { useCart } from '../context/cart';
 import { navigate } from '../router';
 
 const NAV_LINKS = [
+  { href: '#/catalog', key: 'nav.shop' },
   { href: '#/collections', key: 'nav.collections' },
   { href: '#/lookbook', key: 'nav.lookbook' },
   { href: '#/about', key: 'nav.about' },
-  { href: '#/contact', key: 'nav.contact' },
 ];
 
 export function Header() {
@@ -32,7 +32,7 @@ export function Header() {
     const term = searchTerm.trim();
     setSearchOpen(false);
     setMenuOpen(false);
-    navigate(term ? `category/?q=${encodeURIComponent(term)}` : 'category/');
+    navigate(term ? `catalog?q=${encodeURIComponent(term)}` : 'catalog');
   };
 
   return (

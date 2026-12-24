@@ -147,7 +147,7 @@ export function OrderConfirmPage({ orderId }: OrderConfirmPageProps) {
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <button
           type="button"
-          onClick={() => navigate('category/')}
+          onClick={() => navigate('catalog')}
           className="rounded-lg bg-brand px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent"
         >
           {t('cart.emptyCta')}

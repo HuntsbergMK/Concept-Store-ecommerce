@@ -309,7 +309,7 @@ export function CheckoutForm({ onPlaced }: CheckoutFormProps) {
       {cart.items.length === 0 && (
         <p className="text-center text-sm text-stone-500">
           {t('cart.empty')} —{' '}
-          <button type="button" className="font-semibold text-accent underline" onClick={() => navigate('category/')}>
+          <button type="button" className="font-semibold text-accent underline" onClick={() => navigate('catalog')}>
             {t('cart.emptyCta')}
           </button>
         </p>

@@ -4,7 +4,7 @@ import { useI18n } from '../i18n';
 import * as api from '../services/api';
 import { ProductGrid } from '../components/ProductGrid';
 import { navigate } from '../router';
-import type { Category, ProductSummary } from '../types';
+import type { Category, Look, ProductSummary } from '../types';
 import type { AdminCollection } from '../services/api';
 
 export function CatalogPage({
@@ -17,9 +17,11 @@ export function CatalogPage({
   const { t } = useI18n();
   const [categories, setCategories] = useState<Category[]>([]);
   const [collections, setCollections] = useState<AdminCollection[]>([]);
+  const [looks, setLooks] = useState<Look[]>([]);
   const [items, setItems] = useState<ProductSummary[]>([]);
   const [active, setActive] = useState<number | undefined>();
   const [activeCollection, setActiveCollection] = useState<number | undefined>();
+  const [activeLook, setActiveLook] = useState<number | undefined>();
   const [query, setQuery] = useState(initialQuery ?? '');
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
@@ -36,6 +38,10 @@ export function CatalogPage({
       .getCollections()
       .then((res) => setCollections(res.collections))
       .catch(() => setCollections([]));
+    api
+      .getLookbook()
+      .then(setLooks)
+      .catch(() => setLooks([]));
   }, []);
 
   // Reset filters when the route changes (e.g. #catalog -> #catalog/new?q=x).
@@ -43,6 +49,7 @@ export function CatalogPage({
     setQuery(initialQuery ?? '');
     setActive(undefined);
     setActiveCollection(undefined);
+    setActiveLook(undefined);
     setPage(1);
   }, [initialQuery, newOnly]);
 
@@ -56,6 +63,7 @@ export function CatalogPage({
         q: q === '' ? undefined : q,
         category: active,
         collection_id: activeCollection,
+        look_id: activeLook,
         new: newOnly ? 1 : undefined,
         page,
         per_page: 24,
@@ -79,7 +87,7 @@ export function CatalogPage({
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, activeCollection, query, newOnly, page]);
+  }, [active, activeCollection, activeLook, query, newOnly, page]);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -155,6 +163,41 @@ export function CatalogPage({
               aria-current={activeCollection === col.id ? 'page' : undefined}
             >
               {col.name}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Look chips */}
+      {looks.length > 0 && (
+        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t('lookbook.filter')}>
+          <button
+            type="button"
+            onClick={() => {
+              setActiveLook(undefined);
+              setPage(1);
+            }}
+            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+              activeLook === undefined ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+            }`}
+            aria-current={activeLook === undefined ? 'page' : undefined}
+          >
+            {t('lookbook.title')}
+          </button>
+          {looks.map((look) => (
+            <button
+              key={look.id}
+              type="button"
+              onClick={() => {
+                setActiveLook(activeLook === look.id ? undefined : look.id);
+                setPage(1);
+              }}
+              className={`rounded-full px-4 py-1.5 text-sm font-medium ${
+                activeLook === look.id ? 'bg-brand text-white' : 'border border-stone-300 hover:border-accent'
+              }`}
+              aria-current={activeLook === look.id ? 'page' : undefined}
+            >
+              {look.name}
             </button>
           ))}
         </div>

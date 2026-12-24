@@ -128,11 +128,11 @@ class Router
             $name  = $nameMatch[0];
             $regex .= $name === 'id'
                 ? '(?P<id>[0-9]+)'
-                : ($name === 'slug' ? '(?P<slug>[a-z0-9-]+)' : '(?P<' . $name . '>[^/]+)');
+                : ($name === 'slug' ? '(?P<slug>[a-z0-9-\p{L}\p{N}]+)' : '(?P<' . $name . '>[^/]+)');
             $offset = $start + strlen($matches[0][$i][0]);
         }
 
         $regex .= preg_quote(substr($clean, $offset), '#');
-        return '#^' . $regex . '/?$#';
+        return '#^' . $regex . '/?$#u';
     }
 }

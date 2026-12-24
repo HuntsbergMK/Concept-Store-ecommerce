@@ -41,6 +41,8 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
   const [categories, setCategories] = useState<any[]>([]);
   const [collections, setCollections] = useState<api.AdminCollection[]>([]);
   const [collectionIds, setCollectionIds] = useState<number[]>([]);
+  const [looks, setLooks] = useState<api.Look[]>([]);
+  const [lookIds, setLookIds] = useState<number[]>([]);
 
   useEffect(() => {
     const load = async () => {
@@ -61,6 +63,7 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
         setIsFeatured(detail.is_featured === 1);
         setIsNewProduct(detail.is_new === 1);
         setCollectionIds(detail.collection_ids ?? []);
+        setLookIds(detail.look_ids ?? []);
         setVariants(
           detail.variants.length
             ? detail.variants.map((v: any) => ({
@@ -105,6 +108,18 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
     loadCollections();
   }, []);
 
+  useEffect(() => {
+    const loadLooks = async () => {
+      try {
+        const res = await api.adminListLooks();
+        setLooks(res.looks);
+      } catch (err) {
+        console.error('Failed to load looks:', err);
+      }
+    };
+    loadLooks();
+  }, []);
+
   const handleSave = async () => {
     if (!name.trim() || !slug.trim() || !categoryId) return;
     // Validate variants: name, sku, price, stock required
@@ -127,6 +142,7 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
         is_featured: isFeatured ? 1 : 0,
         is_new: isNewProduct ? 1 : 0,
         collection_ids: collectionIds,
+        look_ids: lookIds,
         variants: variants.map((v) => ({
           name: v.name.trim(),
           sku: v.sku.trim(),
@@ -319,6 +335,35 @@ export default function AdminProductEditPopup({ productId, onClose, onSaved }: A
                       className="h-4 w-4"
                     />
                     <span>{col.name}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-medium">{t('admin.productLooks')}</label>
+            <div className="flex flex-wrap gap-2">
+              {looks.map((look) => {
+                const checked = lookIds.includes(look.id);
+                return (
+                  <label
+                    key={look.id}
+                    className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm ${
+                      checked ? 'border-accent bg-cream' : 'border-line hover:bg-cream'
+                    } ${look.is_active ? '' : 'opacity-60'}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={(e) =>
+                        setLookIds((prev) =>
+                          e.target.checked ? [...prev, look.id] : prev.filter((id) => id !== look.id)
+                        )
+                      }
+                      className="h-4 w-4"
+                    />
+                    <span>{look.name}</span>
                   </label>
                 );
               })}
