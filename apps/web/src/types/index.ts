@@ -78,6 +78,7 @@ export interface Category {
   slug: string;
   description?: string | null;
   is_active?: boolean;
+  product_count?: number;
 }
 
 export interface CartItem {

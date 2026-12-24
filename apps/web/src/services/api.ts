@@ -327,6 +327,7 @@ export interface AdminCollection {
   sort_order: number;
   created_at: string;
   updated_at: string;
+  product_count?: number;
 }
 
 export function adminListCollections(): Promise<{ collections: AdminCollection[] }> {
