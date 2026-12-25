@@ -103,7 +103,7 @@ export function CartPage() {
                 )}
               </div>
               <div className="flex flex-col items-end gap-3">
-                <span className="font-bold">{formatMoney(item.line_total_minor, 'EUR', locale)}</span>
+                <span className="font-bold">{formatMoney(item.line_total_minor, locale)}</span>
                 <button
                   type="button"
                   className="inline-flex items-center gap-1 text-sm text-stone-400 hover:text-red-600"
@@ -173,12 +173,12 @@ export function CartPage() {
           <dl className="mt-6 space-y-2 border-t border-stone-200 pt-4 text-sm">
             <div className="flex justify-between">
               <dt>{t('cart.subtotal')}</dt>
-              <dd>{formatMoney(cart.subtotal_minor, 'EUR', locale)}</dd>
+              <dd>{formatMoney(cart.subtotal_minor, locale)}</dd>
             </div>
             {cart.promo && (
               <div className="flex justify-between text-green-700">
                 <dt>{t('cart.discount')}</dt>
-                <dd>−{formatMoney(cart.promo.discount_minor, 'EUR', locale)}</dd>
+                <dd>−{formatMoney(cart.promo.discount_minor, locale)}</dd>
               </div>
             )}
             <div className="flex justify-between text-sm">
@@ -187,7 +187,7 @@ export function CartPage() {
             </div>
             <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold">
               <dt>{t('cart.total')}</dt>
-              <dd>{formatMoney(cart.total_minor, 'EUR', locale)}</dd>
+              <dd>{formatMoney(cart.total_minor, locale)}</dd>
             </div>
           </dl>
 

@@ -268,26 +268,26 @@ export function CheckoutForm({ onPlaced }: CheckoutFormProps) {
               <span>
                 {item.product_name} × {item.qty}
               </span>
-              <span className="font-medium">{formatMoney(item.line_total_minor, 'EUR', locale)}</span>
+              <span className="font-medium">{formatMoney(item.line_total_minor, locale)}</span>
             </li>
           ))}
         </ul>
         <div className="mt-4 space-y-1 border-t border-stone-200 pt-4 text-sm">
           <div className="flex justify-between">
             <span>{t('cart.subtotal')}</span>
-            <span>{formatMoney(cart.subtotal_minor, 'EUR', locale)}</span>
+            <span>{formatMoney(cart.subtotal_minor, locale)}</span>
           </div>
           {cart.promo && (
             <div className="flex justify-between text-green-700">
               <span>
                 {t('cart.discount')} · {cart.promo.code}
               </span>
-              <span>−{formatMoney(cart.promo.discount_minor, 'EUR', locale)}</span>
+              <span>−{formatMoney(cart.promo.discount_minor, locale)}</span>
             </div>
           )}
           <div className="flex justify-between text-base font-bold">
             <span>{t('cart.total')}</span>
-            <span>{formatMoney(cart.total_minor, 'EUR', locale)}</span>
+            <span>{formatMoney(cart.total_minor, locale)}</span>
           </div>
         </div>
       </section>

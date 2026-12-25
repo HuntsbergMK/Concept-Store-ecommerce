@@ -1,6 +1,7 @@
 -- ============================================================================
 -- Concept Store — MySQL schema (8.0+)
--- Money rule: product_variants.price is INTEGER MINOR units; orders store
+-- Money rule: product_variants.price is INTEGER MINOR units of the store
+-- currency (MKD); orders store
 -- DECIMAL(12,2) MAIN units. Never mix the two.
 -- Apply: mysql -u csstore -p concept_store < schema.sql
 -- ============================================================================
@@ -155,7 +156,7 @@ CREATE TABLE products (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- price = MINOR units (e.g. 1999 = 19.99). stock is authoritative.
+-- price = MINOR units (e.g. 2499 = 24.99 MKD). stock is authoritative.
 CREATE TABLE product_variants (
     id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
     product_id  INT UNSIGNED NOT NULL,
@@ -223,7 +224,7 @@ CREATE TABLE orders (
     discount         DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     shipping         DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     total            DECIMAL(12,2) NOT NULL,
-    currency         CHAR(3) NOT NULL DEFAULT 'EUR',
+    currency         CHAR(3) NOT NULL DEFAULT 'MKD',
     promo_code       VARCHAR(40) NULL,
     payment_method   ENUM('cod','sandbox') NOT NULL DEFAULT 'cod',
     payment_status   ENUM('pending','paid','failed','refunded') NOT NULL DEFAULT 'pending',

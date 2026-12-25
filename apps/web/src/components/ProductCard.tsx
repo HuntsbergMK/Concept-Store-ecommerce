@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, ShoppingBag, X } from 'lucide-react';
 import { useI18n } from '../i18n';
-import { formatMoney, formatMoneyFromEur } from '../utils/format';
+import { formatMoney, formatMoneyEur } from '../utils/format';
 import { useCart } from '../context/cart';
 import * as api from '../services/api';
 import type { ProductSummary, ProductVariant } from '../types';
@@ -17,8 +17,8 @@ export function ProductCard({ product }: { product: ProductSummary }) {
   const [popupImage, setPopupImage] = useState<string | null>(null);
   const popupRef = useRef<HTMLDivElement>(null);
 
-  const priceMkd = formatMoneyFromEur(product.price_minor, lang === 'mk' ? 'mk-MK' : 'en-GB');
-  const priceEur = formatMoney(product.price_minor, 'EUR', lang === 'mk' ? 'mk-MK' : 'en-GB');
+  const priceMkd = formatMoney(product.price_minor, lang === 'mk' ? 'mk-MK' : 'en-GB');
+  const priceEur = formatMoneyEur(product.price_minor, lang === 'mk' ? 'mk-MK' : 'en-GB');
 
   // Close popup when clicking outside
   useEffect(() => {
@@ -243,7 +243,7 @@ export function ProductCard({ product }: { product: ProductSummary }) {
                               selected ? 'text-white/80' : 'text-stone-500'
                             }`}
                           >
-                            {formatMoneyFromEur(variant.price_minor, lang === 'mk' ? 'mk-MK' : 'en-GB')}
+                            {formatMoney(variant.price_minor, lang === 'mk' ? 'mk-MK' : 'en-GB')}
                           </span>
                           {variant.stock > 0 && variant.stock <= 5 && (
                             <span

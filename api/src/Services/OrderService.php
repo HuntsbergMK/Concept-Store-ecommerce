@@ -111,7 +111,7 @@ class OrderService
                 'shipping_cost'    => round($shippingMinor / 100, 2),
                 'discount'         => round($discountMinor / 100, 2),
                 'total'            => round($totalMinor / 100, 2),
-                'currency'         => (string) \App\Core\Config::get('STORE_CURRENCY', 'EUR'),
+                'currency'         => (string) \App\Core\Config::get('STORE_CURRENCY', 'MKD'),
                 'payment_method'   => $paymentMethod,
                 'payment_status'   => 'pending',
                 'order_status'     => 'new',

@@ -103,7 +103,7 @@ export function OrderConfirmPage({ orderId }: OrderConfirmPageProps) {
                 {item.product_name}
                 {item.variant_name ? ` · ${item.variant_name}` : ''} × {item.qty}
               </span>
-              <span className="font-medium">{formatMoneyMain(item.line_total, 'EUR', locale)}</span>
+              <span className="font-medium">{formatMoneyMain(item.line_total, locale)}</span>
             </li>
           ))}
         </ul>
@@ -112,21 +112,21 @@ export function OrderConfirmPage({ orderId }: OrderConfirmPageProps) {
         <dl className="space-y-2 border-t border-stone-200 pt-4 text-sm">
           <div className="flex justify-between">
             <dt>{t('cart.subtotal')}</dt>
-            <dd>{formatMoneyMain(order.subtotal, 'EUR', locale)}</dd>
+            <dd>{formatMoneyMain(order.subtotal, locale)}</dd>
           </div>
           <div className="flex justify-between">
             <dt>{t('cart.shipping')}</dt>
-            <dd>{formatMoneyMain(order.shipping, 'EUR', locale)}</dd>
+            <dd>{formatMoneyMain(order.shipping, locale)}</dd>
           </div>
           {order.discount > 0 && (
             <div className="flex justify-between text-green-700">
               <dt>{t('cart.discount')}</dt>
-              <dd>−{formatMoneyMain(order.discount, 'EUR', locale)}</dd>
+              <dd>−{formatMoneyMain(order.discount, locale)}</dd>
             </div>
           )}
           <div className="flex justify-between border-t border-stone-200 pt-2 text-base font-bold">
             <dt>{t('cart.total')}</dt>
-            <dd>{formatMoneyMain(order.total, 'EUR', locale)}</dd>
+            <dd>{formatMoneyMain(order.total, locale)}</dd>
           </div>
         </dl>
 

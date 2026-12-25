@@ -1,30 +1,40 @@
-// Money formatting helpers. Prices arrive from the API in MINOR units (cents);
-// order rows carry MAIN-unit decimals — use formatMoneyMain for those.
+// Money formatting helpers — MKD is the single source of truth.
 
-// EUR → MKD conversion rate (fixed, as of 2026-12). Update periodically.
-const EUR_TO_MKD = 61.5;
+// All prices are stored and calculated in MKD MINOR units (deni; 1 MKD = 100 deni).
+// EUR is derived for DISPLAY ONLY, at a fixed peg. Update the peg periodically.
+export const EUR_TO_MKD = 61.5;
 
-export function formatMoney(minor: number, currency = 'EUR', locale = 'mk-MK'): string {
+/** Primary money formatter — MKD minor units (deni). */
+export function formatMoney(minor: number, locale = 'mk-MK'): string {
   const value = minor / 100;
   try {
     return new Intl.NumberFormat(locale, {
       style: 'currency',
-      currency,
+      currency: 'MKD',
       minimumFractionDigits: 2,
     }).format(value);
   } catch {
-    return `${value.toFixed(2)} ${currency}`;
+    return `${value.toFixed(2)} MKD`;
   }
 }
 
-export function formatMoneyFromEur(eurMinor: number, locale = 'mk-MK'): string {
-  // Convert EUR minor units to MKD minor units, then format as MKD
-  const mkdMinor = Math.round(eurMinor * EUR_TO_MKD);
-  return formatMoney(mkdMinor, 'MKD', locale);
+/** Secondary display only: MKD minor units converted to EUR at the fixed peg. */
+export function formatMoneyEur(minor: number, locale = 'mk-MK'): string {
+  const eurMinor = Math.round(minor / EUR_TO_MKD);
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+    }).format(eurMinor / 100);
+  } catch {
+    return `€${(eurMinor / 100).toFixed(2)}`;
+  }
 }
 
-export function formatMoneyMain(main: number, currency = 'EUR', locale = 'mk-MK'): string {
-  return formatMoney(Math.round(main * 100), currency, locale);
+/** Order rows carry MAIN-unit decimals (from the DB). Use for order totals. */
+export function formatMoneyMain(main: number, locale = 'mk-MK'): string {
+  return formatMoney(Math.round(main * 100), locale);
 }
 
 export function formatDate(iso: string | undefined, locale = 'mk-MK'): string {

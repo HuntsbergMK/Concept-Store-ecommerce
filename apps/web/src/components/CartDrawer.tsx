@@ -120,7 +120,7 @@ export function CartDrawer() {
                       </button>
                     </div>
                   </div>
-                  <span className="text-sm font-bold">{formatMoney(item.line_total_minor, 'EUR', locale)}</span>
+                  <span className="text-sm font-bold">{formatMoney(item.line_total_minor, locale)}</span>
                 </li>
               ))}
             </ul>
@@ -128,14 +128,14 @@ export function CartDrawer() {
             <div className="border-t border-stone-200 p-4">
               <div className="flex items-center justify-between text-sm">
                 <span>{t('cart.subtotal')}</span>
-                <span className="font-bold">{formatMoney(cart.subtotal_minor, 'EUR', locale)}</span>
+                <span className="font-bold">{formatMoney(cart.subtotal_minor, locale)}</span>
               </div>
               {cart.promo && (
                 <div className="mt-1 flex items-center justify-between text-sm text-green-700">
                   <span>
                     {t('cart.discount')} · {cart.promo.code}
                   </span>
-                  <span>−{formatMoney(cart.promo.discount_minor, 'EUR', locale)}</span>
+                  <span>−{formatMoney(cart.promo.discount_minor, locale)}</span>
                 </div>
               )}
               <p className="mt-1 text-xs text-stone-400">{t('cart.shippingCalculated')}</p>

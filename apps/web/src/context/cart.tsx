@@ -8,7 +8,7 @@ const EMPTY_CART: Cart = {
   item_count: 0,
   line_count: 0,
   subtotal_minor: 0,
-  currency: 'EUR',
+  currency: 'MKD',
   total_minor: 0,
   promo: null,
   csrf_token: '',

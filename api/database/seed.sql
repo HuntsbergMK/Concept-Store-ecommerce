@@ -32,9 +32,9 @@ INSERT INTO users (name, email, password_hash, role, locale) VALUES
 -- ----------------------------------------------------------------------------
 -- Shipping zones
 INSERT INTO shipping_zones (name, countries, price, free_over, sort_order) VALUES
-('Domestic (MK)',        'MK',            2.50,  50.00, 1),
-('Regional (EU)',        'RS,AL,XK,ME,BG,GR,RO,HR,SI,TR', 6.00, 120.00, 2),
-('Worldwide (fallback)', '*',            15.00, 250.00, 3);
+('Domestic (MK)',        'MK',           153.75, 3075.00, 1),
+('Regional (EU)',        'RS,AL,XK,ME,BG,GR,RO,HR,SI,TR', 369.00, 7380.00, 2),
+('Worldwide (fallback)', '*',            922.50, 15375.00, 3);
 
 -- ----------------------------------------------------------------------------
 -- Categories
@@ -65,42 +65,42 @@ INSERT INTO products (id, category_id, name, slug, sku, short_description, descr
 (8, 3, 'Holographic Sticker Pack','holographic-sticker-pack',  'ACC-STK-001', 'Five holographic stickers for laptops and bottles.',   'Waterproof holographic finish, 5 designs per pack.',                                           1, 0, 1);
 
 -- ----------------------------------------------------------------------------
--- Product variants (price in MINOR units: 2499 = 24.99 EUR)
+-- Product variants (price in MINOR units of MKD: 1537 = 15.37 MKD)
 INSERT INTO product_variants (product_id, name, sku, price, stock, is_active, attributes) VALUES
-(1, 'S / White',   'TEE-MKH-001-S-WHT', 2499, 40, 1, '{"size":"S","color":"white"}'),
-(1, 'M / White',   'TEE-MKH-001-M-WHT', 2499, 60, 1, '{"size":"M","color":"white"}'),
-(1, 'L / White',   'TEE-MKH-001-L-WHT', 2499, 50, 1, '{"size":"L","color":"white"}'),
-(1, 'XL / White',  'TEE-MKH-001-XL-WHT',2699, 25, 1, '{"size":"XL","color":"white"}'),
-(2, 'S / Indigo',  'TEE-GRID-002-S-IND',2799, 30, 1, '{"size":"S","color":"indigo"}'),
-(2, 'M / Indigo',  'TEE-GRID-002-M-IND',2799, 45, 1, '{"size":"M","color":"indigo"}'),
-(2, 'L / Indigo',  'TEE-GRID-002-L-IND',2799, 35, 1, '{"size":"L","color":"indigo"}'),
-(3, 'M / Black',   'TEE-ALPHA-01-M-BLK',3499, 8,  1, '{"size":"M","color":"black","drop":"001"}'),
-(3, 'L / Black',   'TEE-ALPHA-01-L-BLK',3499, 6,  1, '{"size":"L","color":"black","drop":"001"}'),
-(3, 'XL / Black',  'TEE-ALPHA-01-XL-BLK',3499, 4, 1, '{"size":"XL","color":"black","drop":"001"}'),
-(4, 'S / Ash',     'HOD-ASH-001-S-ASH', 4999, 20, 1, '{"size":"S","color":"ash"}'),
-(4, 'M / Ash',     'HOD-ASH-001-M-ASH', 4999, 30, 1, '{"size":"M","color":"ash"}'),
-(4, 'L / Ash',     'HOD-ASH-001-L-ASH', 4999, 25, 1, '{"size":"L","color":"ash"}'),
-(4, 'XL / Ash',    'HOD-ASH-001-XL-ASH',5299, 15, 1, '{"size":"XL","color":"ash"}'),
-(5, 'M / Black',   'HOD-BLK-002-M-BLK', 4999, 18, 1, '{"size":"M","color":"black"}'),
-(5, 'L / Black',   'HOD-BLK-002-L-BLK', 4999, 22, 1, '{"size":"L","color":"black"}'),
-(6, 'One size / Natural', 'ACC-TOTE-001-OS', 1999, 80, 1, '{"size":"one"}'),
-(7, 'One size',    'ACC-CAP-001-OS',    1799, 60, 1, '{"size":"one"}'),
-(8, 'Pack of 5',   'ACC-STK-001-P5',    999,  120,1, '{"pack":"5"}');
+(1, 'S / White',   'TEE-MKH-001-S-WHT', 153688, 40, 1, '{"size":"S","color":"white"}'),
+(1, 'M / White',   'TEE-MKH-001-M-WHT', 153688, 60, 1, '{"size":"M","color":"white"}'),
+(1, 'L / White',   'TEE-MKH-001-L-WHT', 153688, 50, 1, '{"size":"L","color":"white"}'),
+(1, 'XL / White',  'TEE-MKH-001-XL-WHT',165988, 25, 1, '{"size":"XL","color":"white"}'),
+(2, 'S / Indigo',  'TEE-GRID-002-S-IND',172138, 30, 1, '{"size":"S","color":"indigo"}'),
+(2, 'M / Indigo',  'TEE-GRID-002-M-IND',172138, 45, 1, '{"size":"M","color":"indigo"}'),
+(2, 'L / Indigo',  'TEE-GRID-002-L-IND',172138, 35, 1, '{"size":"L","color":"indigo"}'),
+(3, 'M / Black',   'TEE-ALPHA-01-M-BLK',215188, 8,  1, '{"size":"M","color":"black","drop":"001"}'),
+(3, 'L / Black',   'TEE-ALPHA-01-L-BLK',215188, 6,  1, '{"size":"L","color":"black","drop":"001"}'),
+(3, 'XL / Black',  'TEE-ALPHA-01-XL-BLK',215188, 4, 1, '{"size":"XL","color":"black","drop":"001"}'),
+(4, 'S / Ash',     'HOD-ASH-001-S-ASH', 307438, 20, 1, '{"size":"S","color":"ash"}'),
+(4, 'M / Ash',     'HOD-ASH-001-M-ASH', 307438, 30, 1, '{"size":"M","color":"ash"}'),
+(4, 'L / Ash',     'HOD-ASH-001-L-ASH', 307438, 25, 1, '{"size":"L","color":"ash"}'),
+(4, 'XL / Ash',    'HOD-ASH-001-XL-ASH',325888, 15, 1, '{"size":"XL","color":"ash"}'),
+(5, 'M / Black',   'HOD-BLK-002-M-BLK', 307438, 18, 1, '{"size":"M","color":"black"}'),
+(5, 'L / Black',   'HOD-BLK-002-L-BLK', 307438, 22, 1, '{"size":"L","color":"black"}'),
+(6, 'One size / Natural', 'ACC-TOTE-001-OS', 122938, 80, 1, '{"size":"one"}'),
+(7, 'One size',    'ACC-CAP-001-OS',    110638, 60, 1, '{"size":"one"}'),
+(8, 'Pack of 5',   'ACC-STK-001-P5',    61438,  120,1, '{"pack":"5"}');
 
 -- ----------------------------------------------------------------------------
 -- Promo codes
 INSERT INTO promo_codes (code, name, discount_type, discount_value, min_subtotal_minor, max_uses, used_count, starts_at, expires_at, is_active) VALUES
-('WELCOME10',  '10% off everything — new customers', 'percent', 10,  NULL, NULL, 0, NULL, NULL, 1),
-('SAVE5',      '5 EUR off orders over 50 EUR',       'fixed',   500, 5000, 1000, 0, NULL, NULL, 1),
-('DROP15',     '15% off limited drops',             'percent', 15,  NULL, 500,  0, NULL, NULL, 1),
-('EXPIRED20',  'Expired test code',                 'percent', 20,  NULL, NULL,  0, '2026-01-01 00:00:00', '2026-06-01 00:00:00', 1);
+('WELCOME10',  '10% попуст за сите нови клиентки', 'percent', 10,  NULL, NULL, 0, NULL, NULL, 1),
+('SAVE5',      '307.50 ден. попуст за нарачки над 3.075 ден.', 'fixed', 30750, 307500, 1000, 0, NULL, NULL, 1),
+('DROP15',     '15% попуст на лимитираните серии',             'percent', 15,  NULL, 500,  0, NULL, NULL, 1),
+('EXPIRED20',  'Истечен тест код',                 'percent', 20,  NULL, NULL,  0, '2026-01-01 00:00:00', '2026-06-01 00:00:00', 1);
 
 -- ----------------------------------------------------------------------------
 -- Site settings
 INSERT INTO site_settings (skey, svalue, setting_group, value_type, is_public) VALUES
 ('store_name',        'Concept Store',                    'general', 'string', 1),
-('currency',          'EUR',                              'general', 'string', 1),
-('currency_symbol',   '€',                               'general', 'string', 1),
+('currency',          'MKD',                              'general', 'string', 1),
+('currency_symbol',   'ден.',                               'general', 'string', 1),
 ('free_shipping_threshold', '5000',                       'shipping','int',    1),
 ('contact_email',     'hello@concept-store.example',      'general', 'string', 1),
 ('meta_description',  'Concept store — tees, hoodies & accessories with attitude.', 'seo', 'string', 1),

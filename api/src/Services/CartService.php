@@ -190,7 +190,7 @@ final class CartService
             'item_count'        => array_sum(array_map(static fn (array $i): int => (int) $i['qty'], $items)),
             'line_count'        => count($items),
             'subtotal_minor'    => $this->subtotal(),
-            'currency'          => (string) \App\Core\Config::get('STORE_CURRENCY', 'EUR'),
+            'currency'          => (string) \App\Core\Config::get('STORE_CURRENCY', 'MKD'),
         ];
     }
 
