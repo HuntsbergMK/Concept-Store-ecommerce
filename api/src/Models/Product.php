@@ -77,4 +77,129 @@ class Product extends Model
 
         return ['items' => $stmt->fetchAll(), 'total' => $total];
     }
+
+    /**
+     * Faceted counts for storefront filter dropdowns. Each facet counts how many
+     * active products would match IF that facet value were selected, on top of
+     * the OTHER active filters (q, category, collection, look, only_new).
+     *
+     * @return array{categories: array<int, array{id: int, count: int}>,
+     *               collections: array<int, array{id: int, count: int}>,
+     *               looks: array<int, array{id: int, count: int}>}
+     */
+    public static function facetCounts(string $q, int $categoryId, int $collectionId, int $lookId, bool $onlyNew): array
+    {
+        $pdo = \App\Core\Database::connection();
+
+        // Shared predicates built once; each facet query re-uses them with the
+        // facet's own dimension removed (classic faceted-search semantics).
+        $where = ['p.is_active = 1'];
+        $params = [];
+        if ($q !== '') {
+            $where[] = '(p.name LIKE :q1 OR p.sku LIKE :q2 OR p.description LIKE :q3)';
+            $params['q1'] = $params['q2'] = $params['q3'] = '%' . $q . '%';
+        }
+        if ($onlyNew) {
+            $where[] = 'p.is_new = 1';
+        }
+
+        $categories = [];
+        {
+            $w = $where;
+            $p = $params;
+            if ($categoryId > 0) {
+                $w[] = 'p.category_id = :cat';
+                $p['cat'] = $categoryId;
+            }
+            if ($collectionId > 0) {
+                $w[] = 'EXISTS (SELECT 1 FROM product_collections pc WHERE pc.product_id = p.id AND pc.collection_id = :coll)';
+                $p['coll'] = $collectionId;
+            }
+            if ($lookId > 0) {
+                $w[] = 'EXISTS (SELECT 1 FROM look_products lp WHERE lp.product_id = p.id AND lp.look_id = :look)';
+                $p['look'] = $lookId;
+            }
+            $stmt = $pdo->prepare(
+                'SELECT p.category_id AS id, COUNT(*) AS cnt FROM products p WHERE ' . implode(' AND ', $w) . ' AND p.category_id IS NOT NULL GROUP BY p.category_id'
+            );
+            $stmt->execute($p);
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                $categories[(int) $row['id']] = (int) $row['cnt'];
+            }
+        }
+
+        $collections = [];
+        {
+            $w = $where;
+            $p = $params;
+            if ($categoryId > 0) {
+                $w[] = 'p.category_id = :cat';
+                $p['cat'] = $categoryId;
+            }
+            if ($collectionId > 0) {
+                $w[] = 'pc.collection_id = :coll';
+                $p['coll'] = $collectionId;
+            }
+            if ($lookId > 0) {
+                $w[] = 'EXISTS (SELECT 1 FROM look_products lp WHERE lp.product_id = p.id AND lp.look_id = :look)';
+                $p['look'] = $lookId;
+            }
+            $stmt = $pdo->prepare(
+                'SELECT pc.collection_id AS id, COUNT(*) AS cnt
+                 FROM products p
+                 INNER JOIN product_collections pc ON pc.product_id = p.id
+                 WHERE ' . implode(' AND ', $w) . '
+                 GROUP BY pc.collection_id'
+            );
+            $stmt->execute($p);
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                $collections[(int) $row['id']] = (int) $row['cnt'];
+            }
+        }
+
+        $looks = [];
+        {
+            $w = $where;
+            $p = $params;
+            if ($categoryId > 0) {
+                $w[] = 'p.category_id = :cat';
+                $p['cat'] = $categoryId;
+            }
+            if ($collectionId > 0) {
+                $w[] = 'EXISTS (SELECT 1 FROM product_collections pc WHERE pc.product_id = p.id AND pc.collection_id = :coll)';
+                $p['coll'] = $collectionId;
+            }
+            if ($lookId > 0) {
+                $w[] = 'lp.look_id = :look';
+                $p['look'] = $lookId;
+            }
+            $stmt = $pdo->prepare(
+                'SELECT lp.look_id AS id, COUNT(*) AS cnt
+                 FROM products p
+                 INNER JOIN look_products lp ON lp.product_id = p.id
+                 WHERE ' . implode(' AND ', $w) . '
+                 GROUP BY lp.look_id'
+            );
+            $stmt->execute($p);
+            foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                $looks[(int) $row['id']] = (int) $row['cnt'];
+            }
+        }
+
+        // Fill every active facet value (0 when it matches nothing under the
+        // other filters) so dropdowns stay stable and options never vanish.
+        $fill = static function (array $rows, array $counts): array {
+            $out = [];
+            foreach ($rows as $row) {
+                $out[] = ['id' => (int) $row['id'], 'count' => $counts[(int) $row['id']] ?? 0];
+            }
+            return $out;
+        };
+
+        return [
+            'categories'  => $fill(\App\Models\Category::activeTree(), $categories),
+            'collections' => $fill(\App\Models\Collection::activeList(), $collections),
+            'looks'       => $fill(\App\Models\Look::activeList(), $looks),
+        ];
+    }
 }

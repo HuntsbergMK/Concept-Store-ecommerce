@@ -36,6 +36,11 @@ class ProductController
         $collMap = ProductCollection::collectionIdsForProducts($itemIds);
         $lookMap = LookProduct::lookIdsForProducts($itemIds);
 
+        // Faceted counts: how many products each category/collection/look would
+        // match if it were selected ON TOP of the other active filters (q,
+        // collection, look, new). Lets storefront dropdowns show live counts.
+        $counts = Product::facetCounts($q, $category, $collection, $look, $onlyNew);
+
         Response::json([
             'items'    => array_map(
                 static fn (array $row): array => array_merge(
@@ -51,6 +56,7 @@ class ProductController
             'per_page' => $perPage,
             'total'    => $result['total'],
             'pages'    => (int) ceil($result['total'] / $perPage),
+            'counts'   => $counts,
         ]);
     }
 

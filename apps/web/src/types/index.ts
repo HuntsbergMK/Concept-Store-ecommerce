@@ -201,12 +201,19 @@ export interface Brand {
   updated_at?: string;
 }
 
+export interface FacetCounts {
+  categories: Array<{ id: number; count: number }>;
+  collections: Array<{ id: number; count: number }>;
+  looks: Array<{ id: number; count: number }>;
+}
+
 export interface ProductList {
   items: ProductSummary[];
   page: number;
   per_page: number;
   total: number;
   pages: number;
+  counts?: FacetCounts;
 }
 
 export interface ApiError {

@@ -16,7 +16,7 @@ import type {
   User,
 } from '../types';
 
-export type { Order, OrderItem, OrderStatus, PaymentStatus, Promo, User } from '../types';
+export type { Order, OrderItem, OrderStatus, PaymentStatus, Promo, User, FacetCounts } from '../types';
 
 const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? '/api';
 

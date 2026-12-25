@@ -1,11 +1,66 @@
-import { useEffect, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { useI18n } from '../i18n';
 import * as api from '../services/api';
 import { ProductGrid } from '../components/ProductGrid';
 import { navigate } from '../router';
 import type { Category, Look, ProductSummary } from '../types';
 import type { AdminCollection } from '../services/api';
+
+/** A filter option with its (dynamic) facet count, resolved against the API response. */
+interface FacetOption {
+  id: number;
+  label: string;
+  count: number;
+}
+
+/**
+ * One filter dimension rendered as a dropdown. The option list is driven by the
+ * API's facet counts for the *currently active* selection, so every count updates
+ * whenever another filter changes (e.g. choosing a category zeroes out the other
+ * categories and re-weights the collection/look counts).
+ */
+function FilterDropdown({
+  label,
+  allLabel,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  allLabel: string;
+  options: FacetOption[];
+  value: number | undefined;
+  onChange: (id: number | undefined) => void;
+}) {
+  return (
+    <span className="relative inline-flex items-center">
+      <select
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
+        aria-label={label}
+        className={`appearance-none rounded-full border py-1.5 pl-4 pr-9 text-sm font-medium transition-colors focus:border-accent focus:outline-none ${
+          value !== undefined
+            ? 'border-brand bg-brand text-white'
+            : 'border-stone-100 text-stone-700 hover:bg-stone-200'
+        }`}
+      >
+        <option value="">{allLabel}</option>
+        {options.map((o) => (
+          <option key={o.id} value={o.id} className="bg-white text-stone-900">
+            {o.label} ({o.count})
+          </option>
+        ))}
+      </select>
+      <ChevronDown
+        aria-hidden
+        className={`pointer-events-none absolute right-3 h-3.5 w-3.5 ${
+          value !== undefined ? 'text-white' : 'text-stone-400'
+        }`}
+      />
+    </span>
+  );
+}
 
 export function CatalogPage({
   newOnly = false,
@@ -24,13 +79,14 @@ export function CatalogPage({
   const [active, setActive] = useState<number | undefined>();
   const [activeCollection, setActiveCollection] = useState<number | undefined>();
   const [activeLook, setActiveLook] = useState<number | undefined>();
+  const [sort, setSort] = useState<'newest' | 'price_asc' | 'price_desc' | 'featured'>('newest');
   const [query, setQuery] = useState(initialQuery ?? '');
   const [page, setPage] = useState(1);
   const [pages, setPages] = useState(1);
   const [total, setTotal] = useState(0);
+  const [counts, setCounts] = useState<api.FacetCounts | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filtersOpen, setFiltersOpen] = useState(true);
 
   useEffect(() => {
     api
@@ -53,6 +109,7 @@ export function CatalogPage({
     setActive(undefined);
     setActiveCollection(undefined);
     setActiveLook(undefined);
+    setSort('newest');
     setPage(1);
   }, [initialQuery, newOnly]);
 
@@ -81,16 +138,23 @@ export function CatalogPage({
       })
       .then((res) => {
         if (!alive) return;
-        setItems(res.items);
+        let items = res.items;
+        // Client-side sort (API sort params not in contract).
+        if (sort === 'price_asc') items = [...items].sort((a, b) => a.price_minor - b.price_minor);
+        else if (sort === 'price_desc') items = [...items].sort((a, b) => b.price_minor - a.price_minor);
+        else if (sort === 'featured') items = [...items].sort((a, b) => Number(b.is_featured) - Number(a.is_featured));
+        setItems(items);
         setPages(res.pages);
         setTotal(res.total);
         setPage(res.page);
+        setCounts(res.counts ?? null);
       })
       .catch(() => {
         if (!alive) return;
         setItems([]);
         setTotal(0);
         setPages(1);
+        setCounts(null);
         setError(t('common.error'));
       })
       .finally(() => alive && setLoading(false));
@@ -98,7 +162,42 @@ export function CatalogPage({
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, activeCollection, activeLook, query, newOnly, page]);
+  }, [active, activeCollection, activeLook, query, newOnly, page, sort]);
+
+  /**
+   * Dropdown option lists merged from the static catalog lists and the API's
+   * dynamic facet counts. Before the first response arrives, categories fall
+   * back to their static product_count; collection/look counts start at 0.
+   */
+  const categoryOptions: FacetOption[] = useMemo(
+    () =>
+      categories.map((c) => {
+        const facet = counts?.categories.find((x) => x.id === c.id);
+        return { id: c.id, label: c.name, count: facet ? facet.count : (c.product_count ?? 0) };
+      }),
+    [categories, counts],
+  );
+
+  const collectionOptions: FacetOption[] = useMemo(
+    () =>
+      collections.map((col) => {
+        const facet = counts?.collections.find((x) => x.id === col.id);
+        return { id: col.id, label: col.name, count: facet ? facet.count : 0 };
+      }),
+    [collections, counts],
+  );
+
+  const lookOptions: FacetOption[] = useMemo(
+    () =>
+      looks.map((look) => {
+        const facet = counts?.looks.find((x) => x.id === look.id);
+        return { id: look.id, label: look.name, count: facet ? facet.count : 0 };
+      }),
+    [looks, counts],
+  );
+
+  const hasActiveFilters =
+    active !== undefined || activeCollection !== undefined || activeLook !== undefined || query.trim() !== '';
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
@@ -111,166 +210,44 @@ export function CatalogPage({
         </p>
       </header>
 
-      {/* Filters control */}
-      <div className="mt-4">
-        <button
-          type="button"
-          onClick={() => setFiltersOpen((v) => !v)}
-          aria-expanded={filtersOpen}
-          aria-controls="catalog-filters"
-          className="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-1.5 text-sm font-medium text-stone-700 shadow-sm hover:border-accent"
-        >
-          {filtersOpen ? t('catalog.hideFilters') : t('catalog.showFilters')}
-          <ChevronDown className={`h-4 w-4 transition-transform ${filtersOpen ? 'rotate-180' : ''}`} aria-hidden />
-        </button>
-      </div>
+      {/* Filter bar — dropdowns with dynamic, selection-aware facet counts */}
+      <div className="mt-6 flex flex-wrap items-center gap-3">
+        <FilterDropdown
+          label={t('category.filter')}
+          allLabel={t('category.all')}
+          options={categoryOptions}
+          value={active}
+          onChange={(id) => {
+            setActive(id);
+            setPage(1);
+          }}
+        />
+        {collections.length > 0 && (
+          <FilterDropdown
+            label={t('collection.filter')}
+            allLabel={t('catalog.allCollections')}
+            options={collectionOptions}
+            value={activeCollection}
+            onChange={(id) => {
+              setActiveCollection(id);
+              setPage(1);
+            }}
+          />
+        )}
+        {looks.length > 0 && (
+          <FilterDropdown
+            label={t('lookbook.filter')}
+            allLabel={t('lookbook.all')}
+            options={lookOptions}
+            value={activeLook}
+            onChange={(id) => {
+              setActiveLook(id);
+              setPage(1);
+            }}
+          />
+        )}
 
-      {filtersOpen && (
-        <div id="catalog-filters" className="mt-4 space-y-6 rounded-xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-          {/* Category tabs row */}
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
-              {t('category.filter')}
-            </p>
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t('category.filter')}>
-              <button
-                type="button"
-                onClick={() => {
-                  setActive(undefined);
-                  setPage(1);
-                }}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                  active === undefined
-                    ? 'bg-brand text-white shadow-sm'
-                    : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                }`}
-                aria-current={active === undefined ? 'page' : undefined}
-              >
-                {t('category.all')}
-              </button>
-              {categories.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  onClick={() => {
-                    setActive(active === c.id ? undefined : c.id);
-                    setPage(1);
-                  }}
-                  className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                    active === c.id
-                      ? 'bg-brand text-white shadow-sm'
-                      : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                  }`}
-                  aria-current={active === c.id ? 'page' : undefined}
-                >
-                  {c.name}
-                  {c.product_count !== undefined && (
-                    <span className="ml-1 text-xs opacity-70">({c.product_count})</span>
-                  )}
-                  </button>
-                  ))}
-                  </div>
-                  </div>
-
-                  {/* Collections + Looks: two-column grid of pill option groups */}
-          <div className="grid gap-6 sm:grid-cols-2">
-            {collections.length > 0 && (
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  {t('collection.filter')}
-                </p>
-                <div className="flex flex-wrap gap-2" role="group" aria-label={t('collection.filter')}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveCollection(undefined);
-                      setPage(1);
-                    }}
-                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                      activeCollection === undefined
-                        ? 'bg-brand text-white shadow-sm'
-                        : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                    }`}
-                    aria-current={activeCollection === undefined ? 'page' : undefined}
-                  >
-                    {t('collections.label')}
-                  </button>
-                  {collections.map((col) => (
-                    <button
-                      key={col.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveCollection(activeCollection === col.id ? undefined : col.id);
-                        setPage(1);
-                      }}
-                      className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                        activeCollection === col.id
-                          ? 'bg-brand text-white shadow-sm'
-                          : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                      }`}
-                      aria-current={activeCollection === col.id ? 'page' : undefined}
-                    >
-                      {col.name}
-                      {col.product_count !== undefined && (
-                        <span className="ml-1 text-xs opacity-70">({col.product_count})</span>
-                      )}
-                      </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {looks.length > 0 && (
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500">
-                  {t('lookbook.filter')}
-                </p>
-                <div className="flex flex-wrap gap-2" role="group" aria-label={t('lookbook.filter')}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveLook(undefined);
-                      setPage(1);
-                    }}
-                    className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                      activeLook === undefined
-                        ? 'bg-brand text-white shadow-sm'
-                        : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                    }`}
-                    aria-current={activeLook === undefined ? 'page' : undefined}
-                  >
-                    {t('lookbook.title')}
-                  </button>
-                  {looks.map((look) => (
-                    <button
-                      key={look.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveLook(activeLook === look.id ? undefined : look.id);
-                        setPage(1);
-                      }}
-                      className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-                        activeLook === look.id
-                          ? 'bg-brand text-white shadow-sm'
-                          : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
-                      }`}
-                      aria-current={activeLook === look.id ? 'page' : undefined}
-                    >
-                      {look.name}
-                      {look.product_count !== undefined && (
-                        <span className="ml-1 text-xs opacity-70">({look.product_count})</span>
-                      )}
-                      </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Search + result count */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+        {/* Search */}
         <input
           value={query}
           onChange={(e) => {
@@ -281,9 +258,47 @@ export function CatalogPage({
           aria-label={t('nav.search')}
           className="w-full max-w-xs rounded-full border border-stone-300 bg-white px-4 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:border-accent focus:outline-none"
         />
-        <p className="text-sm text-stone-500" aria-live="polite">
-          {t('category.results', { count: total })}
-        </p>
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={() => {
+              setActive(undefined);
+              setActiveCollection(undefined);
+              setActiveLook(undefined);
+              setQuery('');
+              setSort('newest');
+              setPage(1);
+            }}
+            className="inline-flex items-center gap-1 rounded-full border border-stone-300 px-3 py-1.5 text-sm font-medium text-stone-500 hover:border-accent hover:text-brand"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden />
+            {t('common.clearAll')}
+          </button>
+        )}
+
+        <div className="ml-auto flex items-center gap-3">
+          <label htmlFor="catalog-sort" className="text-sm text-stone-500">
+            {t('category.sort')}
+          </label>
+          <select
+            id="catalog-sort"
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as 'newest' | 'price_asc' | 'price_desc' | 'featured');
+              setPage(1);
+            }}
+            className="rounded-full border border-stone-300 bg-white px-3 py-1.5 text-sm text-stone-700 focus:border-accent focus:outline-none"
+          >
+            <option value="newest">{t('category.sortNewest')}</option>
+            <option value="price_asc">{t('category.sortPriceAsc')}</option>
+            <option value="price_desc">{t('category.sortPriceDesc')}</option>
+            <option value="featured">{t('category.sortFeatured')}</option>
+          </select>
+          <p className="text-sm text-stone-500" aria-live="polite">
+            {t('category.results', { count: total })}
+          </p>
+        </div>
       </div>
 
       <div className="mt-6">

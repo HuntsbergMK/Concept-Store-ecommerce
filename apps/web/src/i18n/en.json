@@ -232,6 +232,7 @@
   "common.loading": "Loading...",
   "common.refresh": "Refresh",
   "common.retry": "Try again",
+  "common.clearAll": "Clear all",
   "contact.address": "Ul. Matka Tereza 12",
   "contact.city": "1000 Skopje, North Macedonia",
   "contact.closed": "Closed on public holidays.",
@@ -295,6 +296,7 @@
   "home.valuesEyebrow": "Our promise",
   "home.valuesTitle": "Curated, crafted, conscious",
   "loading": "Loading…",
+  "lookbook.all": "All looks",
   "lookbook.eyebrow": "Editorial",
   "lookbook.filter": "Filter by look",
   "lookbook.shopLook": "Shop the look",
@@ -450,8 +452,6 @@
   "brands.subtitle": "The makers and labels we carry — curated with care.",
   "brands.empty": "No brands yet. Check back soon.",
   "catalog.filters": "Filters",
-  "catalog.showFilters": "Show filters",
-  "catalog.hideFilters": "Hide filters",
   "catalog.allCollections": "All collections",
   "catalog.allCategories": "All categories"
 }

@@ -232,6 +232,7 @@
   "common.loading": "Вчитување...",
   "common.refresh": "Освежи",
   "common.retry": "Обиди се повторно",
+  "common.clearAll": "Исчисти сè",
   "contact.address": "ул. Мајка Тереза 12",
   "contact.city": "1000 Скопје, Северна Македонија",
   "contact.closed": "Затворено на државни празници.",
@@ -295,6 +296,7 @@
   "home.valuesEyebrow": "Нашето ветување",
   "home.valuesTitle": "Изабрано, изработено, одговорно",
   "loading": "Вчитување…",
+  "lookbook.all": "Сите изгледи",
   "lookbook.eyebrow": "Уредничко",
   "lookbook.filter": "Филтрирај по изглед",
   "lookbook.shopLook": "Кон комбото",
@@ -450,8 +452,6 @@
   "brands.subtitle": "Производителите и означувачите што ги носиме — промислено избрани.",
   "brands.empty": "Сè уште нема брендови. Вратете се наскоро.",
   "catalog.filters": "Филтри",
-  "catalog.showFilters": "Прикажи филтри",
-  "catalog.hideFilters": "Сокриј филтри",
   "catalog.allCollections": "Сите колекции",
   "catalog.allCategories": "Сите категории"
 }
